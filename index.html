@@ -1,0 +1,3037 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="theme-color" content="#0b1220">
+<meta name="description" content="Fair trip expense ledger for friends. Record expenses, split fairly, hard drinks selective split, advances, WhatsApp and PDF reports.">
+<title>Awesome Trip With Awesome Friends</title>
+<link rel="manifest" href="manifest.json">
+<link rel="apple-touch-icon" href="icon-192.png">
+<link rel="icon" href="icon-192.png">
+<meta name="apple-mobile-web-app-title" content="Awesome Trip">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf-autotable/3.8.2/jspdf.plugin.autotable.min.js"></script>
+<script>
+  if ('serviceWorker' in navigator) {
+    window.addEventListener('load', function() {
+      navigator.serviceWorker.register('./sw.js').catch(function(){});
+    });
+  }
+</script>
+<style>
+  :root, [data-theme="purple"] {
+    --bg: #0c0814;
+    --bg2: #120c1f;
+    --card: #1a1229;
+    --card2: #241a38;
+    --card3: #2e2248;
+    --accent: #a855f7;
+    --accent2: #ec4899;
+    --purple: #a855f7;
+    --purple2: #9333ea;
+    --purple-light: #c084fc;
+    --pink: #ec4899;
+    --orange: #f97316;
+    --green: #22c55e;
+    --red: #ef4444;
+    --blue: #3b82f6;
+    --text: #f8fafc;
+    --muted: #94a3b8;
+    --muted2: #64748b;
+    --border: #3b2d5a;
+    --radius: 20px;
+    --shadow: 0 10px 40px rgba(0,0,0,0.45);
+    --glow: 0 0 40px rgba(168,85,247,0.18);
+    --header-bg: linear-gradient(180deg, #160e28 0%, rgba(12,8,20,0.96) 100%);
+    --btn-grad: linear-gradient(135deg, #a855f7 0%, #ec4899 100%);
+    --hero-grad: linear-gradient(135deg, #1e1035 0%, #2a1450 50%, #1a0f30 100%);
+    --nav-bg: rgba(18, 12, 31, 0.92);
+  }
+  [data-theme="teal"] {
+    --bg: #06141a;
+    --bg2: #0a1c24;
+    --card: #0f2430;
+    --card2: #143040;
+    --card3: #1a3c4e;
+    --accent: #14b8a6;
+    --accent2: #f97316;
+    --purple: #14b8a6;
+    --purple2: #0d9488;
+    --purple-light: #5eead4;
+    --pink: #f97316;
+    --orange: #fb923c;
+    --green: #34d399;
+    --red: #f87171;
+    --blue: #38bdf8;
+    --text: #f0fdfa;
+    --muted: #94a3b8;
+    --muted2: #64748b;
+    --border: #1e4a5c;
+    --header-bg: linear-gradient(180deg, #0c1f28 0%, rgba(6,20,26,0.96) 100%);
+    --btn-grad: linear-gradient(135deg, #14b8a6 0%, #f97316 100%);
+    --hero-grad: linear-gradient(135deg, #0a2a32 0%, #0f3d4a 50%, #082028 100%);
+    --nav-bg: rgba(10, 28, 36, 0.92);
+    --glow: 0 0 40px rgba(20,184,166,0.18);
+  }
+  [data-theme="ocean"] {
+    --bg: #070b16;
+    --bg2: #0c1222;
+    --card: #121a2e;
+    --card2: #1a2440;
+    --card3: #243054;
+    --accent: #3b82f6;
+    --accent2: #06b6d4;
+    --purple: #3b82f6;
+    --purple2: #2563eb;
+    --purple-light: #93c5fd;
+    --pink: #22d3ee;
+    --orange: #f59e0b;
+    --green: #34d399;
+    --red: #f87171;
+    --blue: #60a5fa;
+    --text: #f1f5f9;
+    --muted: #94a3b8;
+    --muted2: #64748b;
+    --border: #243656;
+    --header-bg: linear-gradient(180deg, #0e1628 0%, rgba(7,11,22,0.96) 100%);
+    --btn-grad: linear-gradient(135deg, #3b82f6 0%, #06b6d4 100%);
+    --hero-grad: linear-gradient(135deg, #0c1a36 0%, #123056 50%, #0a1428 100%);
+    --nav-bg: rgba(12, 18, 34, 0.92);
+    --glow: 0 0 40px rgba(59,130,246,0.18);
+  }
+  [data-theme="sunset"] {
+    --bg: #140a0c;
+    --bg2: #1c0f12;
+    --card: #2a1518;
+    --card2: #3a1c22;
+    --card3: #4a242c;
+    --accent: #f43f5e;
+    --accent2: #f97316;
+    --purple: #f43f5e;
+    --purple2: #e11d48;
+    --purple-light: #fb7185;
+    --pink: #fb923c;
+    --orange: #fbbf24;
+    --green: #4ade80;
+    --red: #fb7185;
+    --blue: #60a5fa;
+    --text: #fff1f2;
+    --muted: #a8a29e;
+    --muted2: #78716c;
+    --border: #5c3038;
+    --header-bg: linear-gradient(180deg, #221014 0%, rgba(20,10,12,0.96) 100%);
+    --btn-grad: linear-gradient(135deg, #f43f5e 0%, #f97316 100%);
+    --hero-grad: linear-gradient(135deg, #2a1018 0%, #4a1820 50%, #1c0c10 100%);
+    --nav-bg: rgba(28, 15, 18, 0.92);
+    --glow: 0 0 40px rgba(244,63,94,0.18);
+  }
+  [data-theme="midnight"] {
+    --bg: #000000;
+    --bg2: #0a0a0a;
+    --card: #141414;
+    --card2: #1f1f1f;
+    --card3: #2a2a2a;
+    --accent: #e2e8f0;
+    --accent2: #94a3b8;
+    --purple: #e2e8f0;
+    --purple2: #cbd5e1;
+    --purple-light: #f8fafc;
+    --pink: #94a3b8;
+    --orange: #fbbf24;
+    --green: #4ade80;
+    --red: #f87171;
+    --blue: #60a5fa;
+    --text: #f8fafc;
+    --muted: #a1a1aa;
+    --muted2: #71717a;
+    --border: #27272a;
+    --header-bg: linear-gradient(180deg, #0a0a0a 0%, rgba(0,0,0,0.96) 100%);
+    --btn-grad: linear-gradient(135deg, #e2e8f0 0%, #94a3b8 100%);
+    --hero-grad: linear-gradient(135deg, #111 0%, #1a1a1a 50%, #0a0a0a 100%);
+    --nav-bg: rgba(10, 10, 10, 0.94);
+    --glow: 0 0 40px rgba(255,255,255,0.06);
+  }
+  [data-theme="light"] {
+    --bg: #f4f6fb;
+    --bg2: #eef1f8;
+    --card: #ffffff;
+    --card2: #f8fafc;
+    --card3: #eef2ff;
+    --accent: #7c3aed;
+    --accent2: #db2777;
+    --purple: #7c3aed;
+    --purple2: #6d28d9;
+    --purple-light: #8b5cf6;
+    --pink: #db2777;
+    --orange: #ea580c;
+    --green: #16a34a;
+    --red: #dc2626;
+    --blue: #2563eb;
+    --text: #0f172a;
+    --muted: #64748b;
+    --muted2: #94a3b8;
+    --border: #e2e8f0;
+    --header-bg: linear-gradient(180deg, #ffffff 0%, rgba(244,246,251,0.96) 100%);
+    --btn-grad: linear-gradient(135deg, #7c3aed 0%, #db2777 100%);
+    --hero-grad: linear-gradient(135deg, #ede9fe 0%, #fce7f3 50%, #e0e7ff 100%);
+    --nav-bg: rgba(255, 255, 255, 0.92);
+    --shadow: 0 10px 40px rgba(15,23,42,0.08);
+    --glow: 0 0 40px rgba(124,58,237,0.1);
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+  html { scroll-behavior: smooth; }
+  body {
+    font-family: 'Segoe UI', system-ui, -apple-system, BlinkMacSystemFont, Roboto, 'Helvetica Neue', sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    min-height: 100dvh;
+    padding-bottom: 100px;
+    overflow-x: hidden;
+    line-height: 1.45;
+    transition: background 0.25s ease, color 0.25s ease;
+  }
+  .app { max-width: 480px; margin: 0 auto; min-height: 100dvh; position: relative; }
+  /* Theme picker */
+  .theme-grid {
+    display: grid; grid-template-columns: 1fr 1fr; gap: 10px; padding: 4px 0 8px;
+  }
+  .theme-chip {
+    border-radius: 16px; padding: 12px; cursor: pointer;
+    border: 2px solid var(--border); background: var(--card);
+    display: flex; align-items: center; gap: 10px;
+    transition: transform 0.15s, border-color 0.15s, box-shadow 0.15s;
+  }
+  .theme-chip:active { transform: scale(0.97); }
+  .theme-chip.active {
+    border-color: var(--accent);
+    box-shadow: 0 0 0 3px color-mix(in srgb, var(--accent) 25%, transparent);
+  }
+  .theme-swatch {
+    width: 36px; height: 36px; border-radius: 11px; flex-shrink: 0;
+    box-shadow: inset 0 0 0 1px rgba(255,255,255,0.15);
+  }
+  .theme-chip .tn { font-weight: 700; font-size: 13px; }
+  .theme-chip .ts { font-size: 11px; color: var(--muted); }
+
+  /* ===== LOCK SCREEN ===== */
+  #lockScreen {
+    position: fixed; inset: 0; z-index: 9999;
+    background: radial-gradient(ellipse at 30% 20%, #1e1035 0%, var(--bg) 60%);
+    display: flex; flex-direction: column; align-items: center; justify-content: center;
+    padding: 28px; text-align: center;
+  }
+  #lockScreen.hidden { display: none; }
+  .lock-logo {
+    width: 88px; height: 88px; border-radius: 26px;
+    background: var(--btn-grad);
+    display: flex; align-items: center; justify-content: center;
+    font-size: 42px; margin-bottom: 20px;
+    box-shadow: 0 12px 40px rgba(168,85,247,0.4);
+  }
+  .lock-title { font-size: 28px; font-weight: 800; margin-bottom: 6px; letter-spacing: -0.5px; }
+  .lock-sub { color: var(--muted); margin-bottom: 36px; font-size: 14px; max-width: 260px; }
+  .pwd-input {
+    width: 100%; max-width: 300px; padding: 16px 20px; border-radius: 16px;
+    border: 2px solid var(--border); background: var(--card); color: var(--text);
+    font-size: 20px; text-align: center; letter-spacing: 6px; outline: none;
+    transition: border-color 0.2s, box-shadow 0.2s;
+  }
+  .pwd-input:focus { border-color: var(--purple); box-shadow: 0 0 0 4px rgba(168,85,247,0.2); }
+  .btn {
+    display: inline-flex; align-items: center; justify-content: center; gap: 8px;
+    padding: 13px 24px; border-radius: 14px; border: none; font-weight: 600;
+    font-size: 15px; cursor: pointer; transition: all 0.2s; position: relative; overflow: hidden;
+  }
+  .btn-primary {
+    background: var(--btn-grad);
+    color: white; box-shadow: 0 6px 20px color-mix(in srgb, var(--accent) 35%, transparent);
+  }
+  [data-theme="midnight"] .btn-primary, [data-theme="light"] .btn-primary { color: #0f172a; }
+  [data-theme="midnight"] .btn-primary { color: #0a0a0a; }
+  .btn-primary:active { transform: scale(0.97); box-shadow: 0 3px 12px rgba(168,85,247,0.3); }
+  .btn-secondary { background: var(--card2); color: var(--text); border: 1px solid var(--border); }
+  .btn-secondary:active { background: var(--card3); }
+  .btn-danger { background: rgba(239,68,68,0.12); color: var(--red); border: 1px solid rgba(239,68,68,0.25); }
+  .btn-success { background: rgba(34,197,94,0.12); color: var(--green); border: 1px solid rgba(34,197,94,0.25); }
+  .btn-sm { padding: 8px 14px; font-size: 13px; border-radius: 11px; }
+  .btn-block { width: 100%; }
+  .mt-16 { margin-top: 16px; } .mt-8 { margin-top: 8px; } .mt-12 { margin-top: 12px; }
+  .mb-8 { margin-bottom: 8px; } .mb-12 { margin-bottom: 12px; } .mb-16 { margin-bottom: 16px; }
+  .error-msg { color: var(--red); font-size: 13px; margin-top: 12px; min-height: 18px; }
+
+  /* ===== HEADER ===== */
+  .header {
+    position: sticky; top: 0; z-index: 100;
+    background: var(--header-bg);
+    backdrop-filter: blur(18px); -webkit-backdrop-filter: blur(18px);
+    padding: 14px 18px 10px;
+    border-bottom: 1px solid var(--border);
+  }
+  .header-top { display: flex; align-items: center; justify-content: space-between; margin-bottom: 6px; }
+  .app-logo { display: flex; align-items: center; gap: 11px; }
+  .logo-icon {
+    width: 40px; height: 40px; border-radius: 12px;
+    background: var(--btn-grad);
+    display: flex; align-items: center; justify-content: center; font-size: 20px;
+    box-shadow: 0 4px 14px rgba(168,85,247,0.35);
+  }
+  .app-name { font-weight: 800; font-size: 19px; letter-spacing: -0.3px; }
+  .trip-meta { font-size: 11px; color: var(--muted); letter-spacing: 0.6px; font-weight: 500; text-transform: uppercase; }
+  .trip-title { font-size: 23px; font-weight: 800; margin: 2px 0 2px; letter-spacing: -0.4px; }
+  .trip-tagline { font-size: 13px; color: var(--muted); margin-bottom: 10px; }
+  .mode-badge {
+    display: inline-flex; align-items: center; gap: 5px;
+    background: rgba(34,197,94,0.1); border: 1px solid rgba(34,197,94,0.28);
+    color: var(--green); padding: 5px 11px; border-radius: 20px; font-size: 11px; font-weight: 700;
+  }
+  .mode-badge::before { content: ''; width: 6px; height: 6px; background: var(--green); border-radius: 50%; }
+
+  /* ===== INSTALL BANNER ===== */
+  .install-banner {
+    margin: 0 16px 14px; padding: 14px 16px; border-radius: 16px;
+    background: linear-gradient(135deg, rgba(168,85,247,0.15), rgba(236,72,153,0.1));
+    border: 1px solid rgba(168,85,247,0.3);
+    display: none; align-items: center; gap: 12px;
+  }
+  .install-banner.show { display: flex; }
+  .install-banner .ib-icon { font-size: 28px; flex-shrink: 0; }
+  .install-banner .ib-text { flex: 1; font-size: 13px; line-height: 1.4; }
+  .install-banner .ib-text strong { display: block; font-size: 14px; margin-bottom: 2px; }
+  .install-banner .ib-close { background: none; border: none; color: var(--muted); font-size: 20px; cursor: pointer; padding: 4px; }
+
+
+  /* ===== LIVE BALANCE HERO ===== */
+  .live-hero {
+    margin: 0 16px 16px;
+    padding: 20px 18px;
+    border-radius: 22px;
+    background: var(--hero-grad);
+    border: 1px solid color-mix(in srgb, var(--accent) 35%, transparent);
+    box-shadow: 0 12px 40px color-mix(in srgb, var(--accent) 20%, transparent);
+    position: relative;
+    overflow: hidden;
+  }
+  .live-hero::before {
+    content: '';
+    position: absolute; top: -40%; right: -20%;
+    width: 180px; height: 180px;
+    background: radial-gradient(circle, rgba(236,72,153,0.25), transparent 70%);
+    pointer-events: none;
+  }
+  .live-hero-label {
+    font-size: 11px; font-weight: 700; letter-spacing: 1.2px;
+    text-transform: uppercase; color: rgba(255,255,255,0.55); margin-bottom: 6px;
+  }
+  .live-hero-amount {
+    font-size: 32px; font-weight: 800; letter-spacing: -1px;
+    background: linear-gradient(90deg, #fff, #e9d5ff);
+    -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+    margin-bottom: 4px;
+  }
+  .live-hero-sub { font-size: 12px; color: rgba(255,255,255,0.5); margin-bottom: 16px; }
+  [data-theme="light"] .live-hero-label { color: rgba(15,23,42,0.55); }
+  [data-theme="light"] .live-hero-amount {
+    background: linear-gradient(90deg, #4c1d95, #9d174d);
+    -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+  }
+  [data-theme="light"] .live-hero-sub { color: rgba(15,23,42,0.5); }
+  [data-theme="light"] .live-pill { background: rgba(15,23,42,0.04); border-color: rgba(15,23,42,0.08); }
+  [data-theme="light"] .live-pill .lp-label { color: rgba(15,23,42,0.45); }
+  [data-theme="midnight"] .btn-primary { color: #0a0a0a !important; }
+  [data-theme="light"] .btn-primary { color: #fff !important; }
+  .live-pills { display: flex; gap: 8px; flex-wrap: wrap; }
+  .live-pill {
+    flex: 1; min-width: 90px;
+    background: rgba(255,255,255,0.06);
+    border: 1px solid rgba(255,255,255,0.08);
+    border-radius: 14px; padding: 10px 12px;
+  }
+  .live-pill .lp-label { font-size: 10px; color: rgba(255,255,255,0.45); font-weight: 600; text-transform: uppercase; letter-spacing: 0.5px; }
+  .live-pill .lp-val { font-size: 15px; font-weight: 700; margin-top: 3px; }
+  .live-pill.owe .lp-val { color: #f87171; }
+  .live-pill.due .lp-val { color: #4ade80; }
+  .live-pill.neutral .lp-val { color: #c4b5fd; }
+
+  /* ===== SUMMARY CARDS (sleek) ===== */
+  .summary-grid {
+    display: grid; grid-template-columns: 1fr 1fr; gap: 10px; padding: 0 16px 14px;
+  }
+  .sum-card {
+    background: linear-gradient(180deg, #2a1f42 0%, #1a1229 55%, #15101f 100%);
+    border-radius: 18px; padding: 14px 14px 12px;
+    position: relative; overflow: hidden; cursor: pointer;
+    border: 1px solid rgba(120, 90, 170, 0.35);
+    /* Raised embossed push-button look */
+    box-shadow:
+      inset 0 2px 1px rgba(255,255,255,0.14),
+      inset 0 -3px 6px rgba(0,0,0,0.45),
+      0 4px 0 rgba(0,0,0,0.35),
+      0 8px 18px rgba(0,0,0,0.3);
+    transition: transform 0.12s ease, box-shadow 0.12s ease, border-color 0.12s ease;
+    user-select: none; -webkit-tap-highlight-color: transparent;
+  }
+  .sum-card:active,
+  .sum-card.active-tab {
+    transform: translateY(2px);
+    /* Pressed-in look */
+    box-shadow:
+      inset 0 3px 8px rgba(0,0,0,0.55),
+      inset 0 -1px 1px rgba(255,255,255,0.06),
+      0 1px 0 rgba(0,0,0,0.25);
+  }
+  .sum-card.active-tab {
+    border-color: rgba(168,85,247,0.85);
+    background: linear-gradient(180deg, #231a38 0%, #1c1430 100%);
+  }
+  .sum-card.common.active-tab { border-color: rgba(59,130,246,0.85); }
+  .sum-card.drinks.active-tab { border-color: rgba(249,115,22,0.85); }
+  .sum-card.adv.active-tab { border-color: rgba(34,197,94,0.85); }
+  .sum-card .sum-icon { font-size: 18px; margin-bottom: 6px; opacity: 0.9; }
+  .sum-card .sum-label { font-size: 11px; color: var(--muted); font-weight: 600; letter-spacing: 0.3px; }
+  .sum-card .sum-value { font-size: 18px; font-weight: 800; margin-top: 4px; letter-spacing: -0.3px; }
+  .sum-card.total .sum-value { color: #c4b5fd; }
+  .sum-card.common .sum-value { color: #93c5fd; }
+  .sum-card.drinks .sum-value { color: #fdba74; }
+  .sum-card.adv .sum-value { color: #86efac; }
+
+  .dash-panel {
+    margin: 0 16px 16px; padding: 14px;
+    background: linear-gradient(160deg, #1e1530, #160f24);
+    border: 1px solid rgba(88,70,130,0.4);
+    border-radius: 18px;
+    box-shadow: inset 0 1px 0 rgba(255,255,255,0.05), 0 8px 24px rgba(0,0,0,0.25);
+  }
+  .dash-panel-title {
+    font-size: 13px; font-weight: 800; letter-spacing: 0.3px;
+    margin-bottom: 12px; display: flex; align-items: center; justify-content: space-between;
+  }
+  .dash-panel-title span.badge-soft {
+    font-size: 11px; font-weight: 700; padding: 3px 9px; border-radius: 20px;
+    background: rgba(168,85,247,0.15); color: #c4b5fd;
+  }
+  .dash-row {
+    display: flex; justify-content: space-between; gap: 10px;
+    padding: 10px 0; border-bottom: 1px solid rgba(88,70,130,0.25);
+    font-size: 13px;
+  }
+  .dash-row:last-child { border-bottom: none; }
+  .dash-row .dr-left { flex: 1; min-width: 0; }
+  .dash-row .dr-title { font-weight: 600; }
+  .dash-row .dr-meta { font-size: 11px; color: var(--muted); margin-top: 2px; }
+  .dash-row .dr-amt { font-weight: 800; white-space: nowrap; }
+  .dash-empty { text-align: center; color: var(--muted); font-size: 13px; padding: 18px 8px; }
+
+  /* Balance list modern */
+  .bal-card {
+    background: var(--card);
+    border: 1px solid rgba(88,70,130,0.35);
+    border-radius: 16px;
+    padding: 14px;
+    margin-bottom: 10px;
+  }
+  .bal-card .bal-top { display: flex; align-items: center; gap: 12px; }
+  .bal-card .bal-avatar {
+    width: 42px; height: 42px; border-radius: 14px;
+    background: var(--btn-grad);
+    display: flex; align-items: center; justify-content: center;
+    font-weight: 800; font-size: 16px; color: #fff; flex-shrink: 0;
+  }
+  .bal-card .bal-name { font-weight: 700; font-size: 15px; }
+  .bal-card .bal-meta { font-size: 11px; color: var(--muted); margin-top: 2px; }
+  .bal-card .bal-status {
+    margin-left: auto; text-align: right; font-size: 13px; font-weight: 700;
+  }
+  .bal-card .bal-status.due { color: var(--green); }
+  .bal-card .bal-status.owe { color: var(--red); }
+  .bal-card .bal-status.even { color: var(--muted); }
+
+
+
+  /* ===== BOTTOM NAV ===== */
+  .bottom-nav {
+    position: fixed; bottom: 0; left: 0; right: 0; z-index: 200;
+    background: rgba(22,14,40,0.92); backdrop-filter: blur(20px); -webkit-backdrop-filter: blur(20px);
+    border-top: 1px solid rgba(59,45,90,0.7);
+    display: flex; justify-content: space-around;
+    padding: 8px 2px calc(10px + env(safe-area-inset-bottom));
+    max-width: 480px; margin: 0 auto;
+  }
+  .nav-item {
+    display: flex; flex-direction: column; align-items: center; gap: 3px;
+    padding: 7px 8px; border-radius: 14px; color: var(--muted2); font-size: 10.5px;
+    font-weight: 600; cursor: pointer; transition: all 0.2s; min-width: 58px;
+  }
+  .nav-item.active {
+    color: var(--purple-light);
+    background: rgba(168,85,247,0.12);
+  }
+  .nav-item span.icon { font-size: 22px; line-height: 1; transition: transform 0.2s; }
+  .nav-item.active span.icon { transform: scale(1.1); }
+
+  /* ===== PAGES ===== */
+  .page { display: none; padding: 16px; animation: fadeUp 0.28s ease; }
+  .page.active { display: block; }
+  @keyframes fadeUp { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: none; } }
+
+  .section-title {
+    font-size: 15px; font-weight: 700; margin-bottom: 14px; display: flex;
+    align-items: center; justify-content: space-between; letter-spacing: -0.2px;
+  }
+  .section-title .badge {
+    background: var(--btn-grad);
+    color: white; font-size: 11px; padding: 3px 10px;
+    border-radius: 12px; font-weight: 700;
+  }
+
+  /* ===== CARDS ===== */
+  .list-card {
+    background: var(--card); border-radius: var(--radius); padding: 15px;
+    border: 1px solid var(--border); margin-bottom: 11px; position: relative;
+    transition: transform 0.15s, border-color 0.15s;
+  }
+  .list-card:active { transform: scale(0.985); }
+  .list-card .row { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+  .avatar {
+    width: 44px; height: 44px; border-radius: 14px;
+    background: var(--btn-grad);
+    display: flex; align-items: center; justify-content: center;
+    font-weight: 800; font-size: 17px; flex-shrink: 0;
+    box-shadow: 0 4px 12px rgba(168,85,247,0.3);
+  }
+  .friend-info { flex: 1; min-width: 0; }
+  .friend-name { font-weight: 700; font-size: 15.5px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .friend-meta { font-size: 12px; color: var(--muted); margin-top: 3px; }
+  .balance-tag {
+    font-size: 12.5px; font-weight: 700; padding: 5px 11px; border-radius: 10px; white-space: nowrap;
+  }
+  .balance-tag.owe { background: rgba(239,68,68,0.12); color: var(--red); }
+  .balance-tag.due { background: rgba(34,197,94,0.12); color: var(--green); }
+  .balance-tag.even { background: rgba(148,163,184,0.12); color: var(--muted); }
+
+  /* ===== FORMS ===== */
+  .form-group { margin-bottom: 16px; }
+  .form-label { display: block; font-size: 12.5px; font-weight: 700; color: var(--muted); margin-bottom: 7px; text-transform: uppercase; letter-spacing: 0.4px; }
+  .form-input, .form-select, .form-textarea {
+    width: 100%; padding: 14px 16px; border-radius: 14px; border: 1.5px solid var(--border);
+    background: var(--card); color: var(--text); font-size: 16px; outline: none;
+    transition: border-color 0.2s, box-shadow 0.2s;
+  }
+  .form-input:focus, .form-select:focus, .form-textarea:focus {
+    border-color: var(--purple); box-shadow: 0 0 0 3px rgba(168,85,247,0.15);
+  }
+  .form-textarea { resize: vertical; min-height: 80px; font-family: inherit; }
+  .chip-group { display: flex; flex-wrap: wrap; gap: 8px; }
+  .chip {
+    padding: 9px 15px; border-radius: 22px; border: 1.5px solid var(--border);
+    background: var(--card); font-size: 13.5px; cursor: pointer; transition: all 0.15s;
+    font-weight: 500;
+  }
+  .chip.selected {
+    background: rgba(168,85,247,0.2); border-color: var(--purple);
+    color: var(--purple-light); font-weight: 600;
+  }
+  .chip input { display: none; }
+
+  /* ===== EMPTY ===== */
+  .empty { text-align: center; padding: 48px 24px; color: var(--muted); }
+  .empty-icon { font-size: 52px; margin-bottom: 14px; opacity: 0.5; }
+  .empty-text { font-size: 14.5px; line-height: 1.5; }
+  .empty-action { margin-top: 18px; }
+
+  /* ===== MODAL ===== */
+  .modal-overlay {
+    position: fixed; inset: 0; background: rgba(0,0,0,0.72); z-index: 500;
+    display: none; align-items: flex-end; justify-content: center;
+    backdrop-filter: blur(4px);
+  }
+  .modal-overlay.show { display: flex; }
+  .modal {
+    background: var(--card); border-radius: 28px 28px 0 0; width: 100%; max-width: 480px;
+    max-height: 92dvh; overflow-y: auto; padding: 12px 18px calc(24px + env(safe-area-inset-bottom));
+    animation: slideUp 0.32s cubic-bezier(0.16,1,0.3,1);
+    box-shadow: 0 -10px 40px rgba(0,0,0,0.5);
+  }
+  @keyframes slideUp { from { transform: translateY(100%); } to { transform: none; } }
+  .modal-handle {
+    width: 40px; height: 4px; background: var(--border); border-radius: 4px;
+    margin: 0 auto 16px;
+  }
+  .modal-header { display: flex; align-items: center; justify-content: space-between; margin-bottom: 20px; }
+  .modal-title { font-size: 19px; font-weight: 800; letter-spacing: -0.3px; }
+  .modal-close {
+    width: 34px; height: 34px; border-radius: 50%; background: var(--card2);
+    border: none; color: var(--muted); font-size: 20px; cursor: pointer;
+    display: flex; align-items: center; justify-content: center;
+  }
+
+  /* ===== LEDGER ===== */
+  .ledger-table { width: 100%; border-collapse: collapse; font-size: 13px; }
+  .ledger-table th {
+    text-align: left; padding: 11px 8px; color: var(--muted); font-weight: 700;
+    border-bottom: 1px solid var(--border); font-size: 11px; text-transform: uppercase; letter-spacing: 0.4px;
+  }
+  .ledger-table td { padding: 12px 8px; border-bottom: 1px solid rgba(59,45,90,0.4); vertical-align: top; }
+  .ledger-table tr:last-child td { border-bottom: none; }
+  .amount-pos { color: var(--green); font-weight: 700; }
+  .amount-neg { color: var(--red); font-weight: 700; }
+
+  /* ===== SETTINGS ===== */
+  .settings-item {
+    display: flex; align-items: center; justify-content: space-between;
+    padding: 15px; background: var(--card); border-radius: 16px; margin-bottom: 9px;
+    border: 1px solid var(--border); cursor: pointer; transition: background 0.15s;
+  }
+  .settings-item:active { background: var(--card2); }
+  .settings-item .left { display: flex; align-items: center; gap: 14px; }
+  .settings-icon {
+    font-size: 20px; width: 40px; height: 40px; display: flex; align-items: center; justify-content: center;
+    background: var(--card2); border-radius: 12px;
+  }
+  .settings-item .title { font-weight: 600; font-size: 15px; }
+  .settings-item .sub { font-size: 12px; color: var(--muted); margin-top: 2px; }
+
+  /* ===== TOAST ===== */
+  .toast {
+    position: fixed; bottom: 110px; left: 50%; transform: translateX(-50%) translateY(24px);
+    background: var(--card3); color: var(--text); padding: 13px 22px; border-radius: 14px;
+    font-size: 14px; font-weight: 600; z-index: 1000; opacity: 0; transition: all 0.3s cubic-bezier(0.16,1,0.3,1);
+    border: 1px solid var(--border); max-width: 88%; text-align: center; pointer-events: none;
+    box-shadow: var(--shadow);
+  }
+  .toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+
+  /* ===== WHATSAPP ===== */
+  .wa-btn {
+    background: #25D366; color: white; border: none; border-radius: 11px;
+    padding: 8px 13px; font-size: 13px; font-weight: 700; display: inline-flex;
+    align-items: center; gap: 6px; cursor: pointer; box-shadow: 0 3px 10px rgba(37,211,102,0.3);
+  }
+  .wa-btn:active { transform: scale(0.96); }
+
+  /* ===== FAB ===== */
+  .fab {
+    position: fixed; bottom: 100px; right: 20px; z-index: 150;
+    width: 58px; height: 58px; border-radius: 18px;
+    background: var(--btn-grad);
+    color: white; border: none; font-size: 28px; cursor: pointer;
+    box-shadow: 0 8px 28px rgba(168,85,247,0.45);
+    display: none; align-items: center; justify-content: center;
+    transition: transform 0.2s;
+  }
+  .fab.show { display: flex; }
+  .fab:active { transform: scale(0.92); }
+
+  /* ===== LANGUAGE PILLS ===== */
+  .lang-pills { display: flex; gap: 8px; flex-wrap: wrap; }
+  .lang-pill {
+    padding: 10px 18px; border-radius: 12px; border: 1.5px solid var(--border);
+    background: var(--card); font-size: 14px; font-weight: 600; cursor: pointer;
+    transition: all 0.15s;
+  }
+  .lang-pill.active {
+    background: rgba(168,85,247,0.2); border-color: var(--purple); color: var(--purple-light);
+  }
+
+  /* ===== UTILITY ===== */
+  .flex { display: flex; } .gap-8 { gap: 8px; } .gap-12 { gap: 12px; }
+  .items-center { align-items: center; } .justify-between { justify-content: space-between; }
+  .text-muted { color: var(--muted); } .text-sm { font-size: 13px; }
+  .hidden { display: none !important; }
+  .text-center { text-align: center; }
+  .w-full { width: 100%; }
+  .divider { height: 1px; background: var(--border); margin: 14px 0; }
+  .tip-box {
+    background: rgba(59,130,246,0.08); border: 1px solid rgba(59,130,246,0.2);
+    border-radius: 14px; padding: 12px 14px; font-size: 13px; color: var(--muted);
+    margin-bottom: 16px; line-height: 1.5;
+  }
+  .tip-box strong { color: var(--blue); }
+</style>
+</head>
+<body>
+<div class="app" id="app">
+
+  <!-- LOCK SCREEN -->
+  <div id="lockScreen">
+    <div class="lock-logo">🧳</div>
+    <div class="lock-title" data-i18n="lock_title">TripTab</div>
+    <div class="lock-sub" data-i18n="lock_sub">Enter password to open your trip ledger</div>
+    <input type="password" class="pwd-input" id="lockPwd" placeholder="••••••••••" autocomplete="current-password">
+    <label class="text-sm text-muted mt-8" style="display:flex;align-items:center;gap:8px;justify-content:center;cursor:pointer">
+      <input type="checkbox" id="showLockPwd" onchange="document.getElementById('lockPwd').type=this.checked?'text':'password'"> Show password
+    </label>
+    <div class="error-msg" id="lockError"></div>
+    <button class="btn btn-primary mt-16" style="width:300px" onclick="unlockApp()" data-i18n="unlock">Unlock</button>
+    <p class="text-muted text-sm mt-16" id="firstTimeHint" style="display:none;max-width:300px" data-i18n="first_time_hint">
+      First time? Default password: <b>TripTab@2026</b>
+    </p>
+  </div>
+
+  <!-- MAIN APP -->
+  <div id="mainApp" class="hidden">
+    <div class="header">
+      <div class="header-top">
+        <div class="app-logo">
+          <div class="logo-icon">🧳</div>
+          <div>
+            <div class="app-name">TripTab</div>
+            <div class="trip-meta" id="tripDates">FRIENDS TRIP · 19-20 DEC 2026</div>
+          </div>
+        </div>
+        <div class="mode-badge" data-i18n="organiser_mode">Organiser</div>
+      </div>
+      <div class="trip-title" id="tripName">Awesome Trip With Awesome Friends</div>
+      <div class="trip-tagline" data-i18n="tagline">Record every rupee. Settle fairly.</div>
+    </div>
+
+    <!-- Install Banner -->
+    <div class="install-banner" id="installBanner">
+      <div class="ib-icon">📲</div>
+      <div class="ib-text">
+        <strong data-i18n="install_title">Add to Home Screen</strong>
+        <span data-i18n="install_desc">For best experience, install Awesome Trip as an app</span>
+      </div>
+      <button class="btn btn-primary btn-sm" onclick="showInstallHelp()" data-i18n="install_btn">How?</button>
+      <button class="ib-close" onclick="dismissInstall()">×</button>
+    </div>
+
+    <!-- OVERVIEW -->
+    <div class="page active" id="page-overview">
+      <!-- LIVE BALANCE HERO -->
+      <div class="live-hero">
+        <div class="live-hero-label" data-i18n="live_balance">Live Balance</div>
+        <div class="live-hero-amount" id="liveNetAmount">₹0</div>
+        <div class="live-hero-sub" id="liveNetSub">Net trip position</div>
+        <div class="live-pills">
+          <div class="live-pill due">
+            <div class="lp-label" data-i18n="to_receive_total">To Receive</div>
+            <div class="lp-val" id="liveReceive">₹0</div>
+          </div>
+          <div class="live-pill owe">
+            <div class="lp-label" data-i18n="to_pay_total">To Pay</div>
+            <div class="lp-val" id="livePay">₹0</div>
+          </div>
+          <div class="live-pill neutral">
+            <div class="lp-label" data-i18n="settled_count">Settled</div>
+            <div class="lp-val" id="liveSettled">0</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="summary-grid">
+        <div class="sum-card total active-tab" data-tab="total" onclick="setDashTab('total')">
+          <div class="sum-icon">💰</div>
+          <div class="sum-label" data-i18n="total_expenses">Total Expenses</div>
+          <div class="sum-value" id="sumTotal">₹0</div>
+        </div>
+        <div class="sum-card common" data-tab="common" onclick="setDashTab('common')">
+          <div class="sum-icon">👥</div>
+          <div class="sum-label" data-i18n="common_expenses">Common</div>
+          <div class="sum-value" id="sumCommon">₹0</div>
+        </div>
+        <div class="sum-card drinks" data-tab="drinks" onclick="setDashTab('drinks')">
+          <div class="sum-icon">🍷</div>
+          <div class="sum-label" data-i18n="hard_drinks">Hard Drinks</div>
+          <div class="sum-value" id="sumDrinks">₹0</div>
+        </div>
+        <div class="sum-card adv" data-tab="advances" onclick="setDashTab('advances')">
+          <div class="sum-icon">🏦</div>
+          <div class="sum-label" data-i18n="advances">Advances</div>
+          <div class="sum-value" id="sumAdvances">₹0</div>
+        </div>
+      </div>
+
+      <div class="dash-panel" id="dashPanel">
+        <div class="dash-panel-title">
+          <span id="dashPanelTitle">All Expenses</span>
+          <span class="badge-soft" id="dashPanelCount">0</span>
+        </div>
+        <div id="dashPanelBody"></div>
+      </div>
+
+      <div style="padding:0 16px">
+        <div class="section-title">
+          <span data-i18n="balances">Balances</span>
+          <span class="badge" id="memberCount">0</span>
+        </div>
+        <div id="balanceList"></div>
+        <div class="empty" id="noBalances" style="display:none">
+          <div class="empty-icon">👥</div>
+          <div class="empty-text" data-i18n="no_friends_yet">Add friends first to see balances</div>
+          <div class="empty-action">
+            <button class="btn btn-primary" onclick="switchPage('friends')" data-i18n="add_friends">Add Friends</button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- FRIENDS -->
+    <div class="page" id="page-friends">
+      <div class="section-title">
+        <span data-i18n="trip_members">Trip Members</span>
+        <button class="btn btn-primary btn-sm" onclick="openAddFriend()">+ <span data-i18n="add">Add</span></button>
+      </div>
+      <div class="tip-box" id="friendsTip">
+        <strong data-i18n="tip">Tip:</strong> <span data-i18n="friends_tip">Add name, WhatsApp number & advance amount. You can pick contacts from your phone book.</span>
+      </div>
+      <div id="friendsList"></div>
+      <div class="empty" id="noFriends">
+        <div class="empty-icon">👥</div>
+        <div class="empty-text" data-i18n="no_members">No members yet. Add your friends to start tracking.</div>
+        <div class="empty-action">
+          <button class="btn btn-primary" onclick="openAddFriend()" data-i18n="add_first_friend">Add First Friend</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- ADD EXPENSE -->
+    <div class="page" id="page-expense">
+      <div class="section-title" data-i18n="add_expense">Add Expense</div>
+      <div class="form-group">
+        <label class="form-label" data-i18n="description">Description *</label>
+        <input type="text" class="form-input" id="expDesc" data-i18n-placeholder="desc_placeholder" placeholder="e.g. Dinner at restaurant">
+      </div>
+      <div class="form-group">
+        <label class="form-label" data-i18n="amount">Amount (₹) *</label>
+        <input type="number" class="form-input" id="expAmount" placeholder="0" min="0" step="0.01" inputmode="decimal">
+      </div>
+      <div class="form-group">
+        <label class="form-label" data-i18n="category">Category *</label>
+        <select class="form-select" id="expCategory" onchange="toggleDrinkParticipants()">
+          <option value="stay" data-i18n="cat_stay">Accommodation</option>
+          <option value="travel" data-i18n="cat_travel">Travelling</option>
+          <option value="food" data-i18n="cat_food">Fooding</option>
+          <option value="misc" data-i18n="cat_misc">Miscellaneous</option>
+          <option value="common" data-i18n="cat_common">Common (all members)</option>
+          <option value="hard_drinks" data-i18n="cat_drinks">Hard Drinks (selected / all)</option>
+          <option value="individual">Individual (one person only)</option>
+        </select>
+      </div>
+      <div class="form-group">
+        <label class="form-label" data-i18n="paid_by">Paid by *</label>
+        <select class="form-select" id="expPaidBy"></select>
+      </div>
+      <div class="form-group" id="drinkParticipantsGroup" style="display:none">
+        <label class="form-label" data-i18n="who_shared">Who shared this drink?</label>
+        <div class="chip-group" id="drinkChips"></div>
+      </div>
+      <div class="form-group">
+        <label class="form-label">Date & Time</label>
+        <div class="flex gap-8">
+          <input type="date" class="form-input" id="expDate" style="flex:1">
+          <input type="time" class="form-input" id="expTime" style="flex:1">
+        </div>
+      </div>
+      <div class="form-group">
+        <label class="form-label">Payment Mode</label>
+        <select class="form-select" id="expPayMode">
+          <option value="cash">Cash</option>
+          <option value="upi">UPI</option>
+          <option value="card">Card</option>
+          <option value="other">Other</option>
+        </select>
+      </div>
+      <div class="form-group">
+        <label class="form-label">Bill / Receipt Photo (optional)</label>
+        <input type="file" class="form-input" id="expReceipt" accept="image/*" capture="environment">
+        <div class="text-sm text-muted mt-8">Photo is stored on this device only</div>
+      </div>
+      <div class="form-group">
+        <label class="form-label" data-i18n="notes">Notes (optional)</label>
+        <textarea class="form-textarea" id="expNotes" data-i18n-placeholder="notes_placeholder" placeholder="Any extra details..."></textarea>
+      </div>
+      <button class="btn btn-primary btn-block" onclick="addExpense()" data-i18n="save_expense">Save Expense</button>
+    </div>
+
+    <!-- LEDGER -->
+    <div class="page" id="page-ledger">
+      <div class="section-title">
+        <span data-i18n="master_ledger">Master Ledger</span>
+        <button class="btn btn-secondary btn-sm" onclick="exportExcel()">📊 Excel</button>
+      </div>
+      <div class="list-card" style="padding:0; overflow:hidden">
+        <div style="overflow-x:auto">
+          <table class="ledger-table" id="masterTable">
+            <thead>
+              <tr>
+                <th data-i18n="th_date">Date</th>
+                <th data-i18n="th_desc">Description</th>
+                <th data-i18n="th_cat">Category</th>
+                <th data-i18n="th_paid">Paid By</th>
+                <th data-i18n="th_amt">Amount</th>
+                <th></th>
+              </tr>
+            </thead>
+            <tbody id="masterBody"></tbody>
+          </table>
+        </div>
+      </div>
+      <div class="empty" id="noExpenses" style="display:none">
+        <div class="empty-icon">📒</div>
+        <div class="empty-text" data-i18n="no_expenses">No expenses recorded yet</div>
+        <div class="empty-action">
+          <button class="btn btn-primary" onclick="switchPage('expense')" data-i18n="add_first_expense">Add First Expense</button>
+        </div>
+      </div>
+
+      <div class="section-title mt-16" data-i18n="individual_ledgers">Individual Ledgers</div>
+      <div id="individualLedgers"></div>
+    </div>
+
+    <!-- SETTINGS -->
+    <div class="page" id="page-settings">
+      <div class="section-title" data-i18n="settings">Settings</div>
+
+      <div class="settings-item" onclick="openLanguageModal()">
+        <div class="left">
+          <div class="settings-icon">🌐</div>
+          <div>
+            <div class="title" data-i18n="language">Language</div>
+            <div class="sub" id="currentLangLabel">English</div>
+          </div>
+        </div>
+        <div style="color:var(--muted)">›</div>
+      </div>
+
+      <div style="padding: 8px 16px 4px; font-size: 12px; font-weight: 700; color: var(--muted); letter-spacing: 0.6px; text-transform: uppercase;">Appearance</div>
+      <div style="padding: 0 16px 12px;">
+        <div class="theme-grid" id="themeGrid">
+          <div class="theme-chip" data-theme-pick="purple" onclick="setTheme('purple')">
+            <div class="theme-swatch" style="background:linear-gradient(135deg,#a855f7,#ec4899)"></div>
+            <div><div class="tn">Purple</div><div class="ts">Classic</div></div>
+          </div>
+          <div class="theme-chip" data-theme-pick="teal" onclick="setTheme('teal')">
+            <div class="theme-swatch" style="background:linear-gradient(135deg,#14b8a6,#f97316)"></div>
+            <div><div class="tn">TripTab</div><div class="ts">Teal & Orange</div></div>
+          </div>
+          <div class="theme-chip" data-theme-pick="ocean" onclick="setTheme('ocean')">
+            <div class="theme-swatch" style="background:linear-gradient(135deg,#3b82f6,#06b6d4)"></div>
+            <div><div class="tn">Ocean</div><div class="ts">Blue cool</div></div>
+          </div>
+          <div class="theme-chip" data-theme-pick="sunset" onclick="setTheme('sunset')">
+            <div class="theme-swatch" style="background:linear-gradient(135deg,#f43f5e,#f97316)"></div>
+            <div><div class="tn">Sunset</div><div class="ts">Warm red</div></div>
+          </div>
+          <div class="theme-chip" data-theme-pick="midnight" onclick="setTheme('midnight')">
+            <div class="theme-swatch" style="background:linear-gradient(135deg,#111,#e2e8f0)"></div>
+            <div><div class="tn">Midnight</div><div class="ts">Minimal dark</div></div>
+          </div>
+          <div class="theme-chip" data-theme-pick="light" onclick="setTheme('light')">
+            <div class="theme-swatch" style="background:linear-gradient(135deg,#7c3aed,#fce7f3)"></div>
+            <div><div class="tn">Light</div><div class="ts">Bright clean</div></div>
+          </div>
+        </div>
+      </div>
+
+      <div class="settings-item" onclick="openTripSettings()">
+        <div class="left">
+          <div class="settings-icon">🗓️</div>
+          <div>
+            <div class="title" data-i18n="trip_details">Trip Details</div>
+            <div class="sub" data-i18n="trip_details_sub">Name, dates, currency</div>
+          </div>
+        </div>
+        <div style="color:var(--muted)">›</div>
+      </div>
+
+      <div class="settings-item" onclick="openChangePassword()">
+        <div class="left">
+          <div class="settings-icon">🔑</div>
+          <div>
+            <div class="title" data-i18n="change_password">Change Password</div>
+            <div class="sub" data-i18n="password_rules">Min 10 chars · letter + number + special</div>
+          </div>
+        </div>
+        <div style="color:var(--muted)">›</div>
+      </div>
+
+      <div class="settings-item" onclick="showInstallHelp()">
+        <div class="left">
+          <div class="settings-icon">📲</div>
+          <div>
+            <div class="title" data-i18n="install_app">Install as App</div>
+            <div class="sub" data-i18n="install_app_sub">Add Awesome Trip to Home Screen</div>
+          </div>
+        </div>
+        <div style="color:var(--muted)">›</div>
+      </div>
+
+      <div class="settings-item" onclick="exportExcel()">
+        <div class="left">
+          <div class="settings-icon">📊</div>
+          <div>
+            <div class="title" data-i18n="export_excel">Export to Excel</div>
+            <div class="sub" data-i18n="export_excel_sub">Full backup of all data</div>
+          </div>
+        </div>
+        <div style="color:var(--muted)">›</div>
+      </div>
+
+      <div class="settings-item" onclick="document.getElementById('importFile').click()">
+        <div class="left">
+          <div class="settings-icon">📥</div>
+          <div>
+            <div class="title" data-i18n="restore_excel">Restore from Excel</div>
+            <div class="sub" data-i18n="restore_excel_sub">Import previously exported file</div>
+          </div>
+        </div>
+        <div style="color:var(--muted)">›</div>
+      </div>
+      <input type="file" id="importFile" accept=".xlsx,.xls,.csv" class="hidden" onchange="importExcel(event)">
+
+      <div class="settings-item" onclick="generateFullTripPDF()">
+        <div class="left">
+          <div class="settings-icon">📄</div>
+          <div>
+            <div class="title">Full Trip PDF Report</div>
+            <div class="sub">Stylish PDF of all expenses & balances</div>
+          </div>
+        </div>
+        <div style="color:var(--muted)">›</div>
+      </div>
+
+      <div class="settings-item" onclick="shareFullTripWhatsAppPDF()">
+        <div class="left">
+          <div class="settings-icon">📤</div>
+          <div>
+            <div class="title">Share Full Report to All</div>
+            <div class="sub">Generate PDF + open WhatsApp for each member</div>
+          </div>
+        </div>
+        <div style="color:var(--muted)">›</div>
+      </div>
+
+      <div class="settings-item" onclick="shareAllWhatsApp()">
+        <div class="left">
+          <div class="settings-icon">💬</div>
+          <div>
+            <div class="title" data-i18n="whatsapp_all">WhatsApp All Statements</div>
+            <div class="sub" data-i18n="whatsapp_all_sub">Send personal balance to everyone</div>
+          </div>
+        </div>
+        <div style="color:var(--muted)">›</div>
+      </div>
+
+      <div class="settings-item" onclick="shareCategorySummaryToAll()">
+        <div class="left">
+          <div class="settings-icon">📊</div>
+          <div>
+            <div class="title">Share Category Report to All</div>
+            <div class="sub">Accommodation, Travelling, Fooding, Misc + balances via WhatsApp</div>
+          </div>
+        </div>
+        <div style="color:var(--muted)">›</div>
+      </div>
+
+      <div class="settings-item" onclick="confirmClearData()">
+        <div class="left">
+          <div class="settings-icon">🗑️</div>
+          <div>
+            <div class="title" style="color:var(--red)" data-i18n="clear_data">Clear All Data</div>
+            <div class="sub" data-i18n="clear_data_sub">Reset everything (cannot undo)</div>
+          </div>
+        </div>
+        <div style="color:var(--muted)">›</div>
+      </div>
+
+      <div class="text-center text-muted text-sm mt-16" style="padding:20px 16px">
+        TripTab v2.1 · <span data-i18n="organiser_mode">Organiser mode</span><br>
+        <span data-i18n="data_local">Data stored locally on this device</span>
+      </div>
+    </div>
+
+    <!-- Bottom Nav -->
+    <div class="bottom-nav">
+      <div class="nav-item active" data-page="overview" onclick="switchPage('overview')">
+        <span class="icon">🏠</span><span data-i18n="nav_overview">Overview</span>
+      </div>
+      <div class="nav-item" data-page="friends" onclick="switchPage('friends')">
+        <span class="icon">👥</span><span data-i18n="nav_friends">Friends</span>
+      </div>
+      <div class="nav-item" data-page="expense" onclick="switchPage('expense')">
+        <span class="icon">➕</span><span data-i18n="nav_expense">Expense</span>
+      </div>
+      <div class="nav-item" data-page="ledger" onclick="switchPage('ledger')">
+        <span class="icon">📒</span><span data-i18n="nav_ledger">Ledger</span>
+      </div>
+      <div class="nav-item" data-page="settings" onclick="switchPage('settings')">
+        <span class="icon">⚙️</span><span data-i18n="nav_settings">Settings</span>
+      </div>
+    </div>
+
+    <!-- FAB -->
+    <button class="fab" id="fab" onclick="switchPage('expense')">+</button>
+  </div>
+
+  <!-- FRIEND MODAL -->
+  <div class="modal-overlay" id="friendModal">
+    <div class="modal">
+      <div class="modal-handle"></div>
+      <div class="modal-header">
+        <div class="modal-title" id="friendModalTitle" data-i18n="add_friend">Add Friend</div>
+        <button class="modal-close" onclick="closeModal('friendModal')">×</button>
+      </div>
+      <div class="form-group">
+        <label class="form-label" data-i18n="name">Name *</label>
+        <input type="text" class="form-input" id="friendName" data-i18n-placeholder="name_placeholder" placeholder="Full name">
+      </div>
+      <div class="form-group">
+        <label class="form-label" data-i18n="whatsapp_number">WhatsApp Number *</label>
+        <input type="tel" class="form-input" id="friendPhone" placeholder="91XXXXXXXXXX" inputmode="tel">
+        <div class="text-sm text-muted mt-8" data-i18n="phone_hint">Include country code (e.g. 91 for India)</div>
+      </div>
+      <div class="form-group">
+        <button class="btn btn-secondary btn-block" onclick="pickContact()" style="border-style:dashed;border-color:var(--purple);color:var(--purple-light)">
+          📇 &nbsp; Pick from Phone Contacts
+        </button>
+        <div class="text-sm text-muted mt-8">Opens your phone contact list (supported on Chrome / Edge mobile)</div>
+      </div>
+      <div class="form-group">
+        <label class="form-label" data-i18n="advance_amount">Advance paid to organiser (₹)</label>
+        <input type="number" class="form-input" id="friendAdvance" placeholder="0" min="0" step="0.01" value="0" inputmode="decimal">
+      </div>
+      <input type="hidden" id="editFriendId">
+      <button class="btn btn-primary btn-block" onclick="saveFriend()" data-i18n="save_member">Save Member</button>
+      <button class="btn btn-danger btn-block mt-8 hidden" id="deleteFriendBtn" onclick="deleteFriend()" data-i18n="remove_member">Remove Member</button>
+    </div>
+  </div>
+
+  <!-- TRIP SETTINGS MODAL -->
+  <div class="modal-overlay" id="tripModal">
+    <div class="modal">
+      <div class="modal-handle"></div>
+      <div class="modal-header">
+        <div class="modal-title" data-i18n="trip_details">Trip Details</div>
+        <button class="modal-close" onclick="closeModal('tripModal')">×</button>
+      </div>
+      <div class="form-group">
+        <label class="form-label" data-i18n="trip_name">Trip Name</label>
+        <input type="text" class="form-input" id="setTripName" placeholder="Friends Trip">
+      </div>
+      <div class="form-group">
+        <label class="form-label" data-i18n="trip_dates">Dates</label>
+        <input type="text" class="form-input" id="setTripDates" placeholder="19-20 DEC 2026">
+      </div>
+      <div class="form-group">
+        <label class="form-label" data-i18n="currency">Currency Symbol</label>
+        <input type="text" class="form-input" id="setCurrency" placeholder="₹" maxlength="3">
+      </div>
+      <div class="form-group">
+        <label class="form-label">Trip Organiser (holds advances)</label>
+        <select class="form-select" id="setOrganiser"></select>
+        <div class="text-sm text-muted mt-8">Advances given by members are treated as paid to this person. Settlements stay fair for organiser and members.</div>
+      </div>
+      <button class="btn btn-primary btn-block" onclick="saveTripSettings()" data-i18n="save">Save</button>
+    </div>
+  </div>
+
+  <!-- PASSWORD MODAL -->
+  <div class="modal-overlay" id="pwdModal">
+    <div class="modal">
+      <div class="modal-handle"></div>
+      <div class="modal-header">
+        <div class="modal-title" data-i18n="change_password">Change Password</div>
+        <button class="modal-close" onclick="closeModal('pwdModal')">×</button>
+      </div>
+      <div class="form-group">
+        <label class="form-label" data-i18n="current_password">Current Password</label>
+        <input type="password" class="form-input" id="currPwd">
+      </div>
+      <div class="form-group">
+        <label class="form-label" data-i18n="new_password">New Password</label>
+        <input type="password" class="form-input" id="newPwd" data-i18n-placeholder="min_10" placeholder="Min 10 characters">
+      </div>
+      <div class="form-group">
+        <label class="form-label" data-i18n="confirm_password">Confirm New Password</label>
+        <input type="password" class="form-input" id="confirmPwd">
+      </div>
+      <div class="text-sm text-muted mb-12" data-i18n="password_rules_full">Must be at least 10 characters and include a letter, a number, and a special character.</div>
+      <div class="error-msg" id="pwdError"></div>
+      <button class="btn btn-primary btn-block" onclick="changePassword()" data-i18n="update_password">Update Password</button>
+    </div>
+  </div>
+
+  <!-- LANGUAGE MODAL -->
+  <div class="modal-overlay" id="langModal">
+    <div class="modal">
+      <div class="modal-handle"></div>
+      <div class="modal-header">
+        <div class="modal-title" data-i18n="language">Language</div>
+        <button class="modal-close" onclick="closeModal('langModal')">×</button>
+      </div>
+      <div class="lang-pills" id="langPills">
+        <div class="lang-pill active" data-lang="en" onclick="setLanguage('en')">🇬🇧 English</div>
+        <div class="lang-pill" data-lang="hi" onclick="setLanguage('hi')">🇮🇳 हिन्दी</div>
+        <div class="lang-pill" data-lang="es" onclick="setLanguage('es')">🇪🇸 Español</div>
+        <div class="lang-pill" data-lang="bn" onclick="setLanguage('bn')">🇧🇩 বাংলা</div>
+        <div class="lang-pill" data-lang="pt" onclick="setLanguage('pt')">🇧🇷 Português</div>
+        <div class="lang-pill" data-lang="fr" onclick="setLanguage('fr')">🇫🇷 Français</div>
+      </div>
+      <p class="text-sm text-muted mt-16" data-i18n="lang_note">Select your preferred language. App interface will update.</p>
+    </div>
+  </div>
+
+  <!-- INSTALL HELP MODAL -->
+  <div class="modal-overlay" id="installModal">
+    <div class="modal">
+      <div class="modal-handle"></div>
+      <div class="modal-header">
+        <div class="modal-title" data-i18n="install_app">Install as App</div>
+        <button class="modal-close" onclick="closeModal('installModal')">×</button>
+      </div>
+      <div style="font-size:14.5px;line-height:1.65;color:var(--muted)">
+        <p style="margin-bottom:14px" data-i18n="install_intro">To use Awesome Trip like a real app on your phone:</p>
+
+        <p style="margin-bottom:8px"><strong style="color:var(--text)">📱 Android (Chrome)</strong></p>
+        <ol style="padding-left:20px;margin-bottom:16px" data-i18n-html="install_android">
+          <li>Open this page in <b>Chrome</b></li>
+          <li>Tap the <b>three dots ⋮</b> (top right)</li>
+          <li>Tap <b>“Add to Home screen”</b> or <b>“Install app”</b></li>
+          <li>Confirm → Awesome Trip icon appears on home screen</li>
+        </ol>
+
+        <p style="margin-bottom:8px"><strong style="color:var(--text)">🍎 iPhone (Safari)</strong></p>
+        <ol style="padding-left:20px;margin-bottom:16px" data-i18n-html="install_ios">
+          <li>Open this page in <b>Safari</b> (important)</li>
+          <li>Tap the <b>Share</b> button (□↑)</li>
+          <li>Scroll and tap <b>“Add to Home Screen”</b></li>
+          <li>Tap <b>Add</b> → Done</li>
+        </ol>
+
+        <div class="tip-box" style="margin-top:8px">
+          <strong data-i18n="note">Note:</strong>
+          <span data-i18n="install_note">If you opened the file directly (file://), some browsers hide the install option. Upload the HTML to any free host (GitHub Pages, Netlify, etc.) or use a local server for full install support.</span>
+        </div>
+      </div>
+      <button class="btn btn-primary btn-block mt-8" onclick="closeModal('installModal')" data-i18n="got_it">Got it</button>
+    </div>
+  </div>
+
+  <div class="toast" id="toast"></div>
+</div>
+
+<script>
+// ===================== i18n =====================
+const translations = {
+  en: {
+    lock_title: "TripTab",
+    lock_sub: "Enter password to open your trip ledger",
+    unlock: "Unlock",
+    first_time_hint: "First time? Default password: TripTab@2026",
+    organiser_mode: "Organiser",
+    tagline: "Record every rupee. Settle fairly.",
+    install_title: "Add to Home Screen",
+    install_desc: "For best experience, install Awesome Trip as an app",
+    install_btn: "How?",
+    total_expenses: "Total Expenses",
+    common_expenses: "Common",
+    hard_drinks: "Hard Drinks",
+    advances: "Advances",
+    balances: "Balances",
+    no_friends_yet: "Add friends first to see balances",
+    add_friends: "Add Friends",
+    trip_members: "Trip Members",
+    add: "Add",
+    tip: "Tip:",
+    friends_tip: "Add name, WhatsApp number & advance amount. You can pick contacts from your phone book.",
+    no_members: "No members yet. Add your friends to start tracking.",
+    add_first_friend: "Add First Friend",
+    add_expense: "Add Expense",
+    description: "Description *",
+    desc_placeholder: "e.g. Dinner at restaurant",
+    amount: "Amount (₹) *",
+    category: "Category *",
+    cat_common: "Common (split equally)",
+    cat_drinks: "Hard Drinks (choose members, or all if none selected)",
+    cat_food: "Fooding",
+    cat_travel: "Travelling",
+    cat_stay: "Accommodation",
+    cat_misc: "Miscellaneous",
+    paid_by: "Paid by *",
+    who_shared: "Who shared this drink?",
+    date: "Date",
+    notes: "Notes (optional)",
+    notes_placeholder: "Any extra details...",
+    save_expense: "Save Expense",
+    master_ledger: "Master Ledger",
+    th_date: "Date",
+    th_desc: "Description",
+    th_cat: "Category",
+    th_paid: "Paid By",
+    th_amt: "Amount",
+    no_expenses: "No expenses recorded yet",
+    add_first_expense: "Add First Expense",
+    individual_ledgers: "Individual Ledgers",
+    settings: "Settings",
+    language: "Language",
+    trip_details: "Trip Details",
+    trip_details_sub: "Name, dates, currency",
+    change_password: "Change Password",
+    password_rules: "Min 10 chars · letter + number + special",
+    install_app: "Install as App",
+    install_app_sub: "Add Awesome Trip to Home Screen",
+    export_excel: "Export to Excel",
+    export_excel_sub: "Full backup of all data",
+    restore_excel: "Restore from Excel",
+    restore_excel_sub: "Import previously exported file",
+    whatsapp_all: "WhatsApp All Statements",
+    whatsapp_all_sub: "Send personal balance to everyone",
+    clear_data: "Clear All Data",
+    clear_data_sub: "Reset everything (cannot undo)",
+    data_local: "Data stored locally on this device",
+    nav_overview: "Overview",
+    live_balance: "Live Balance",
+    to_receive_total: "To Receive",
+    to_pay_total: "To Pay",
+    settled_count: "Settled",
+    all_settled: "All members settled",
+    open_settlements: "Open settlements",
+    members: "members",
+    personal_ledger: "Personal Ledger",
+    expense_breakdown: "Expense Breakdown",
+    related_expenses: "Related Expenses",
+    trip_summary: "Trip Summary",
+    member_balances: "Member Balances",
+    all_expenses: "All Expenses",
+    settlement_guide: "Quick Settlement Guide",
+    description: "Description",
+    category: "Category",
+    paid_by: "Paid By",
+    amount: "Amount",
+    member: "Member",
+    phone: "Phone",
+    split_among: "Split Among",
+    you_get: "YOU GET",
+    you_pay: "YOU PAY",
+    no_expenses: "No related expenses",
+    everyone: "Everyone",
+
+
+    nav_friends: "Friends",
+    nav_expense: "Expense",
+    nav_ledger: "Ledger",
+    nav_settings: "Settings",
+    add_friend: "Add Friend",
+    name: "Name *",
+    name_placeholder: "Full name",
+    whatsapp_number: "WhatsApp Number *",
+    phone_hint: "Include country code (e.g. 91 for India)",
+    advance_amount: "Advance / Token Amount (₹)",
+    save_member: "Save Member",
+    remove_member: "Remove Member",
+    trip_name: "Trip Name",
+    trip_dates: "Dates",
+    currency: "Currency Symbol",
+    save: "Save",
+    current_password: "Current Password",
+    new_password: "New Password",
+    min_10: "Min 10 characters",
+    confirm_password: "Confirm New Password",
+    password_rules_full: "Must be at least 10 characters and include a letter, a number, and a special character.",
+    update_password: "Update Password",
+    lang_note: "More languages can be added later.",
+    install_intro: "To use Awesome Trip like a real app on your phone:",
+    install_android: "<li>Open this page in <b>Chrome</b></li><li>Tap the <b>three dots ⋮</b> (top right)</li><li>Tap <b>“Add to Home screen”</b> or <b>“Install app”</b></li><li>Confirm → Awesome Trip icon appears on home screen</li>",
+    install_ios: "<li>Open this page in <b>Safari</b> (important)</li><li>Tap the <b>Share</b> button (□↑)</li><li>Scroll and tap <b>“Add to Home Screen”</b></li><li>Tap <b>Add</b> → Done</li>",
+    note: "Note:",
+    install_note: "If you opened the file directly (file://), some browsers hide the install option. For full install support, host the file online (GitHub Pages / Netlify) or use a local server.",
+    got_it: "Got it",
+    settled: "Settled",
+    gets: "Gets",
+    owes: "Owes",
+    paid: "Paid",
+    share: "Share",
+    adv: "Adv",
+    member_added: "Member added",
+    member_updated: "Member updated",
+    member_removed: "Member removed",
+    expense_added: "Expense added & ledgers updated",
+    expense_deleted: "Expense deleted from all ledgers",
+    password_updated: "Password updated successfully",
+    trip_updated: "Trip details updated",
+    data_cleared: "All data cleared",
+    excel_exported: "Excel file downloaded",
+    data_restored: "Data restored from Excel",
+    no_phone: "No phone number for this member",
+    name_required: "Name is required",
+    phone_required: "WhatsApp number is required",
+    desc_required: "Description required",
+    amount_required: "Enter a valid amount",
+    select_paid: "Select who paid",
+    select_drinkers: "Select at least one person who shared the drinks",
+    wrong_password: "Incorrect password",
+    wrong_current: "Current password is wrong",
+    pwd_too_short: "Password must be at least 10 characters",
+    pwd_letter: "Must include at least one letter",
+    pwd_number: "Must include at least one number",
+    pwd_special: "Must include at least one special character",
+    pwd_mismatch: "New passwords do not match",
+    confirm_remove: "Remove this member? Their expenses will remain but they will no longer be in splits.",
+    confirm_delete_exp: "Delete this expense? It will be removed from all ledgers.",
+    confirm_clear1: "This will permanently delete all friends, expenses and settings. Are you sure?",
+    confirm_clear2: "Really sure? This cannot be undone.",
+    confirm_wa_all: "This will open WhatsApp for each member one by one. Continue?",
+    no_members_send: "No members to send",
+    contact_not_supported: "Contact picker not supported. Please type the number.",
+    contact_error: "Could not open contacts",
+    to_receive: "To receive",
+    to_pay: "To pay",
+    total_paid: "Total Paid",
+    share_of_exp: "Share of Expenses",
+    advance_given: "Advance Given",
+    final_balance: "Final Balance",
+    ledger_of: "'s Ledger"
+  },
+  hi: {
+    lock_title: "TripTab",
+    lock_sub: "अपना ट्रिप लेजर खोलने के लिए पासवर्ड डालें",
+    unlock: "अनलॉक",
+    first_time_hint: "पहली बार? डिफ़ॉल्ट पासवर्ड: TripTab@2026",
+    organiser_mode: "ऑर्गनाइज़र",
+    tagline: "हर रुपये का हिसाब। निष्पक्ष निपटान।",
+    install_title: "होम स्क्रीन पर जोड़ें",
+    install_desc: "बेहतर अनुभव के लिए Awesome Trip को ऐप की तरह इंस्टॉल करें",
+    install_btn: "कैसे?",
+    total_expenses: "कुल खर्च",
+    common_expenses: "साझा खर्च",
+    hard_drinks: "हार्ड ड्रिंक्स",
+    advances: "एडवांस",
+    balances: "बैलेंस",
+    no_friends_yet: "बैलेंस देखने के लिए पहले दोस्त जोड़ें",
+    add_friends: "दोस्त जोड़ें",
+    trip_members: "ट्रिप सदस्य",
+    add: "जोड़ें",
+    tip: "टिप:",
+    friends_tip: "नाम, व्हाट्सएप नंबर और एडवांस राशि जोड़ें। आप फोन बुक से कॉन्टैक्ट चुन सकते हैं।",
+    no_members: "अभी कोई सदस्य नहीं। ट्रैकिंग शुरू करने के लिए दोस्त जोड़ें।",
+    add_first_friend: "पहला दोस्त जोड़ें",
+    add_expense: "खर्च जोड़ें",
+    description: "विवरण *",
+    desc_placeholder: "जैसे: रेस्टोरेंट में डिनर",
+    amount: "राशि (₹) *",
+    category: "श्रेणी *",
+    cat_common: "साझा (बराबर बाँटें)",
+    cat_drinks: "हार्ड ड्रिंक्स (केवल चुने हुए)",
+    cat_food: "खान-पान",
+    cat_travel: "यात्रा",
+    cat_stay: "आवास",
+    cat_misc: "अन्य",
+    paid_by: "किसने भुगतान किया *",
+    who_shared: "इस ड्रिंक में कौन शामिल था?",
+    date: "तारीख",
+    notes: "नोट्स (वैकल्पिक)",
+    notes_placeholder: "कोई अतिरिक्त जानकारी...",
+    save_expense: "खर्च सेव करें",
+    master_ledger: "मास्टर लेजर",
+    th_date: "तारीख",
+    th_desc: "विवरण",
+    th_cat: "श्रेणी",
+    th_paid: "भुगतानकर्ता",
+    th_amt: "राशि",
+    no_expenses: "अभी कोई खर्च दर्ज नहीं",
+    add_first_expense: "पहला खर्च जोड़ें",
+    individual_ledgers: "व्यक्तिगत लेजर",
+    settings: "सेटिंग्स",
+    language: "भाषा",
+    trip_details: "ट्रिप विवरण",
+    trip_details_sub: "नाम, तारीखें, मुद्रा",
+    change_password: "पासवर्ड बदलें",
+    password_rules: "न्यूनतम 10 अक्षर · अक्षर + अंक + विशेष",
+    install_app: "ऐप के रूप में इंस्टॉल",
+    install_app_sub: "Awesome Trip को होम स्क्रीन पर जोड़ें",
+    export_excel: "एक्सेल में निर्यात",
+    export_excel_sub: "सभी डेटा का पूरा बैकअप",
+    restore_excel: "एक्सेल से पुनर्स्थापित",
+    restore_excel_sub: "पहले निर्यात की गई फ़ाइल आयात करें",
+    whatsapp_all: "सभी को व्हाट्सएप भेजें",
+    whatsapp_all_sub: "हर किसी को व्यक्तिगत बैलेंस भेजें",
+    clear_data: "सभी डेटा मिटाएँ",
+    clear_data_sub: "सब कुछ रीसेट (वापस नहीं होगा)",
+    data_local: "डेटा इस डिवाइस पर स्थानीय रूप से संग्रहीत",
+    nav_overview: "ओवरव्यू",
+    live_balance: "लाइव बैलेंस",
+    to_receive_total: "प्राप्त करना है",
+    to_pay_total: "चुकाना है",
+    settled_count: "सेटल्ड",
+    all_settled: "सभी सदस्य सेटल्ड",
+    open_settlements: "खुले निपटान",
+    members: "सदस्य",
+
+    nav_friends: "दोस्त",
+    nav_expense: "खर्च",
+    nav_ledger: "लेजर",
+    nav_settings: "सेटिंग्स",
+    add_friend: "दोस्त जोड़ें",
+    name: "नाम *",
+    name_placeholder: "पूरा नाम",
+    whatsapp_number: "व्हाट्सएप नंबर *",
+    phone_hint: "कंट्री कोड शामिल करें (जैसे भारत के लिए 91)",
+    advance_amount: "एडवांस / टोकन राशि (₹)",
+    save_member: "सदस्य सेव करें",
+    remove_member: "सदस्य हटाएँ",
+    trip_name: "ट्रिप का नाम",
+    trip_dates: "तारीखें",
+    currency: "मुद्रा चिह्न",
+    save: "सेव",
+    current_password: "वर्तमान पासवर्ड",
+    new_password: "नया पासवर्ड",
+    min_10: "न्यूनतम 10 अक्षर",
+    confirm_password: "नया पासवर्ड पुष्टि करें",
+    password_rules_full: "कम से कम 10 अक्षर होने चाहिए और इसमें अक्षर, अंक और विशेष चिह्न होना चाहिए।",
+    update_password: "पासवर्ड अपडेट करें",
+    lang_note: "बाद में और भाषाएँ जोड़ी जा सकती हैं।",
+    install_intro: "Awesome Trip को अपने फोन पर असली ऐप की तरह इस्तेमाल करने के लिए:",
+    install_android: "<li>इस पेज को <b>Chrome</b> में खोलें</li><li>ऊपर दाएँ <b>तीन बिंदु ⋮</b> पर टैप करें</li><li><b>“Add to Home screen”</b> या <b>“Install app”</b> पर टैप करें</li><li>पुष्टि करें → होम स्क्रीन पर आइकन आ जाएगा</li>",
+    install_ios: "<li>इस पेज को <b>Safari</b> में खोलें (ज़रूरी)</li><li><b>Share</b> बटन (□↑) पर टैप करें</li><li>स्क्रॉल करके <b>“Add to Home Screen”</b> चुनें</li><li><b>Add</b> पर टैप करें → हो गया</li>",
+    note: "नोट:",
+    install_note: "अगर आपने फ़ाइल सीधे खोली है (file://), तो कुछ ब्राउज़र इंस्टॉल विकल्प छुपाते हैं। पूरा सपोर्ट पाने के लिए फ़ाइल को ऑनलाइन होस्ट करें।",
+    got_it: "समझ गया",
+    settled: "निपटा",
+    gets: "मिलेगा",
+    owes: "देना है",
+    paid: "भुगतान",
+    share: "हिस्सा",
+    adv: "एडवांस",
+    member_added: "सदस्य जोड़ा गया",
+    member_updated: "सदस्य अपडेट",
+    member_removed: "सदस्य हटाया गया",
+    expense_added: "खर्च जोड़ा गया और लेजर अपडेट",
+    expense_deleted: "खर्च सभी लेजर से हटाया गया",
+    password_updated: "पासवर्ड सफलतापूर्वक अपडेट",
+    trip_updated: "ट्रिप विवरण अपडेट",
+    data_cleared: "सभी डेटा मिटाया गया",
+    excel_exported: "एक्सेल फ़ाइल डाउनलोड हुई",
+    data_restored: "एक्सेल से डेटा पुनर्स्थापित",
+    no_phone: "इस सदस्य का फोन नंबर नहीं है",
+    name_required: "नाम आवश्यक है",
+    phone_required: "व्हाट्सएप नंबर आवश्यक है",
+    desc_required: "विवरण आवश्यक है",
+    amount_required: "वैध राशि डालें",
+    select_paid: "भुगतानकर्ता चुनें",
+    select_drinkers: "कम से कम एक व्यक्ति चुनें जिसने ड्रिंक शेयर की",
+    wrong_password: "गलत पासवर्ड",
+    wrong_current: "वर्तमान पासवर्ड गलत है",
+    pwd_too_short: "पासवर्ड कम से कम 10 अक्षर का होना चाहिए",
+    pwd_letter: "कम से कम एक अक्षर होना चाहिए",
+    pwd_number: "कम से कम एक अंक होना चाहिए",
+    pwd_special: "कम से कम एक विशेष चिह्न होना चाहिए",
+    pwd_mismatch: "नए पासवर्ड मेल नहीं खाते",
+    confirm_remove: "इस सदस्य को हटाएँ? उनके खर्च रहेंगे लेकिन स्प्लिट में नहीं होंगे।",
+    confirm_delete_exp: "यह खर्च हटाएँ? यह सभी लेजर से हट जाएगा।",
+    confirm_clear1: "यह सभी दोस्त, खर्च और सेटिंग्स स्थायी रूप से मिटा देगा। पक्का?",
+    confirm_clear2: "वाकई पक्का? यह वापस नहीं होगा।",
+    confirm_wa_all: "यह हर सदस्य के लिए व्हाट्सएप एक-एक करके खोलेगा। जारी रखें?",
+    no_members_send: "भेजने के लिए कोई सदस्य नहीं",
+    contact_not_supported: "कॉन्टैक्ट पिकर समर्थित नहीं। कृपया नंबर टाइप करें।",
+    contact_error: "कॉन्टैक्ट नहीं खुल सका",
+    to_receive: "पाने हैं",
+    to_pay: "देने हैं",
+    total_paid: "कुल भुगतान",
+    share_of_exp: "खर्च का हिस्सा",
+    advance_given: "दिया गया एडवांस",
+    final_balance: "अंतिम बैलेंस",
+    ledger_of: " का लेजर"
+  }
+};
+
+let currentLang = 'en';
+
+function t(key) {
+  return (translations[currentLang] && translations[currentLang][key]) || translations.en[key] || key;
+}
+
+
+const THEMES = ['purple','teal','ocean','sunset','midnight','light'];
+
+function applyTheme(theme) {
+  const tName = THEMES.includes(theme) ? theme : 'purple';
+  document.documentElement.setAttribute('data-theme', tName);
+  try {
+    const meta = document.querySelector('meta[name="theme-color"]');
+    const bg = getComputedStyle(document.documentElement).getPropertyValue('--bg').trim() || '#0c0814';
+    if (meta) meta.setAttribute('content', bg);
+  } catch (e) {}
+  document.querySelectorAll('[data-theme-pick]').forEach(el => {
+    el.classList.toggle('active', el.getAttribute('data-theme-pick') === tName);
+  });
+}
+
+function setTheme(theme) {
+  state.theme = theme;
+  applyTheme(theme);
+  saveState();
+  toast('Theme: ' + theme.charAt(0).toUpperCase() + theme.slice(1));
+}
+
+function applyLanguage() {
+  document.querySelectorAll('[data-i18n]').forEach(el => {
+    const key = el.getAttribute('data-i18n');
+    if (translations[currentLang][key] !== undefined) {
+      el.textContent = translations[currentLang][key];
+    }
+  });
+  document.querySelectorAll('[data-i18n-placeholder]').forEach(el => {
+    const key = el.getAttribute('data-i18n-placeholder');
+    if (translations[currentLang][key] !== undefined) {
+      el.placeholder = translations[currentLang][key];
+    }
+  });
+  document.querySelectorAll('[data-i18n-html]').forEach(el => {
+    const key = el.getAttribute('data-i18n-html');
+    if (translations[currentLang][key] !== undefined) {
+      el.innerHTML = translations[currentLang][key];
+    }
+  });
+  // Update select options
+  const cat = document.getElementById('expCategory');
+  if (cat) {
+    const labelMap = {
+      stay: t('cat_stay') || 'Accommodation',
+      travel: t('cat_travel') || 'Travelling',
+      food: t('cat_food') || 'Fooding',
+      misc: t('cat_misc') || 'Miscellaneous',
+      common: t('cat_common') || 'Common (all members)',
+      hard_drinks: t('cat_drinks') || 'Hard Drinks',
+      individual: 'Individual (one person only)'
+    };
+    Array.from(cat.options).forEach(opt => {
+      if (labelMap[opt.value]) opt.text = labelMap[opt.value];
+    });
+  }
+  document.getElementById('currentLangLabel').textContent = currentLang === 'hi' ? 'हिन्दी' : 'English';
+  document.querySelectorAll('.lang-pill').forEach(p => {
+    p.classList.toggle('active', p.dataset.lang === currentLang);
+  });
+  // Re-render dynamic content
+  if (state.unlocked) renderAll();
+}
+
+function setLanguage(lang) {
+  currentLang = lang;
+  state.lang = lang;
+  saveState();
+  applyLanguage();
+  closeModal('langModal');
+  toast(lang === 'hi' ? 'भाषा बदल गई' : 'Language changed');
+}
+
+function openLanguageModal() {
+  openModal('langModal');
+}
+
+// ===================== DATA =====================
+const DEFAULT_PASSWORD = 'TripTab@2026';
+const STORAGE_KEY = 'triptab_data_v1';
+
+let state = {
+  passwordHash: null,
+  tripName: 'Awesome Trip With Awesome Friends',
+  tripDates: 'FRIENDS TRIP · 19-20 DEC 2026',
+  currency: '₹',
+  friends: [],
+  expenses: [],
+  audit: [],
+  unlocked: false,
+  lang: 'en',
+  installDismissed: false
+};
+
+function hash(str) {
+  let h = 0;
+  for (let i = 0; i < str.length; i++) {
+    h = ((h << 5) - h) + str.charCodeAt(i);
+    h |= 0;
+  }
+  return 'h' + Math.abs(h).toString(36);
+}
+
+function loadState() {
+  try {
+    const raw = localStorage.getItem(STORAGE_KEY);
+    if (raw) {
+      const data = JSON.parse(raw);
+      state = { ...state, ...data, unlocked: false };
+    }
+  } catch (e) {}
+  if (!state.passwordHash) {
+    state.passwordHash = hash(DEFAULT_PASSWORD);
+    document.getElementById('firstTimeHint').style.display = 'block';
+  }
+  currentLang = state.lang || 'en';
+  if (!state.theme) state.theme = 'teal';
+  applyTheme(state.theme);
+}
+
+function saveState() {
+  const toSave = { ...state, unlocked: undefined };
+  localStorage.setItem(STORAGE_KEY, JSON.stringify(toSave));
+}
+
+// ===================== AUTH =====================
+function unlockApp() {
+  const pwd = document.getElementById('lockPwd').value;
+  if (hash(pwd) === state.passwordHash) {
+    state.unlocked = true;
+    document.getElementById('lockScreen').classList.add('hidden');
+    document.getElementById('mainApp').classList.remove('hidden');
+    document.getElementById('lockError').textContent = '';
+    applyLanguage();
+    renderAll();
+    updateInstallBanner();
+    updateFab();
+  } else {
+    document.getElementById('lockError').textContent = t('wrong_password');
+  }
+}
+
+document.getElementById('lockPwd').addEventListener('keydown', e => {
+  if (e.key === 'Enter') unlockApp();
+});
+
+function validatePassword(pwd) {
+  if (pwd.length < 10) return t('pwd_too_short');
+  if (!/[a-zA-Z]/.test(pwd)) return t('pwd_letter');
+  if (!/[0-9]/.test(pwd)) return t('pwd_number');
+  if (!/[!@#$%^&*()_+\-=\[\]{};':"\\|,.<>\/?]/.test(pwd)) return t('pwd_special');
+  return null;
+}
+
+function changePassword() {
+  const curr = document.getElementById('currPwd').value;
+  const neu = document.getElementById('newPwd').value;
+  const conf = document.getElementById('confirmPwd').value;
+  const errEl = document.getElementById('pwdError');
+  if (hash(curr) !== state.passwordHash) {
+    errEl.textContent = t('wrong_current');
+    return;
+  }
+  const v = validatePassword(neu);
+  if (v) { errEl.textContent = v; return; }
+  if (neu !== conf) { errEl.textContent = t('pwd_mismatch'); return; }
+  state.passwordHash = hash(neu);
+  saveState();
+  closeModal('pwdModal');
+  toast(t('password_updated'));
+}
+
+// ===================== NAV =====================
+function switchPage(page) {
+  document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+  document.querySelectorAll('.nav-item').forEach(n => n.classList.remove('active'));
+  document.getElementById('page-' + page).classList.add('active');
+  document.querySelector(`.nav-item[data-page="${page}"]`).classList.add('active');
+  if (page === 'expense') populatePaidBy();
+  if (page === 'ledger') renderLedger();
+  if (page === 'friends') renderFriends();
+  if (page === 'overview') renderOverview();
+  updateFab();
+}
+
+function updateFab() {
+  const fab = document.getElementById('fab');
+  const active = document.querySelector('.page.active');
+  fab.classList.toggle('show', active && active.id !== 'page-expense' && active.id !== 'page-settings');
+}
+
+// ===================== FRIENDS =====================
+function openAddFriend() {
+  document.getElementById('friendModalTitle').textContent = t('add_friend');
+  document.getElementById('friendName').value = '';
+  document.getElementById('friendPhone').value = '';
+  document.getElementById('friendAdvance').value = '0';
+  document.getElementById('editFriendId').value = '';
+  document.getElementById('deleteFriendBtn').classList.add('hidden');
+  openModal('friendModal');
+}
+
+function openEditFriend(id) {
+  const f = state.friends.find(x => x.id === id);
+  if (!f) return;
+  document.getElementById('friendModalTitle').textContent = t('add_friend');
+  document.getElementById('friendName').value = f.name;
+  document.getElementById('friendPhone').value = f.phone;
+  document.getElementById('friendAdvance').value = f.advance;
+  document.getElementById('editFriendId').value = id;
+  document.getElementById('deleteFriendBtn').classList.remove('hidden');
+  openModal('friendModal');
+}
+
+function saveFriend() {
+  const name = document.getElementById('friendName').value.trim();
+  const phone = document.getElementById('friendPhone').value.trim().replace(/\s+/g, '');
+  const advance = parseFloat(document.getElementById('friendAdvance').value) || 0;
+  const editId = document.getElementById('editFriendId').value;
+  if (!name) return toast(t('name_required'));
+  if (!phone) return toast(t('phone_required'));
+
+  // Prevent duplicate mobile numbers
+  const phoneNorm = phone.replace(/\D/g, '');
+  const dup = state.friends.find(x => x.id !== editId && String(x.phone || '').replace(/\D/g, '') === phoneNorm);
+  if (dup) return toast('A member with this mobile number already exists: ' + dup.name);
+
+  if (editId) {
+    const f = state.friends.find(x => x.id === editId);
+    if (f) { f.name = name; f.phone = phone; f.advance = advance; }
+    toast(t('member_updated'));
+  } else {
+    const id = 'f' + Date.now();
+    state.friends.push({ id, name, phone, advance, active: true, isOrganiser: !state.organiserId });
+    if (!state.organiserId) state.organiserId = id;
+    toast(t('member_added'));
+  }
+  saveState();
+  closeModal('friendModal');
+  renderAll();
+}
+
+function deleteFriend() {
+  const id = document.getElementById('editFriendId').value;
+  if (!confirm(t('confirm_remove'))) return;
+  state.friends = state.friends.filter(f => f.id !== id);
+  state.expenses.forEach(e => {
+    if (e.participants) e.participants = e.participants.filter(p => p !== id);
+  });
+  saveState();
+  closeModal('friendModal');
+  renderAll();
+  toast(t('member_removed'));
+}
+
+async function pickContact() {
+  // Contact Picker API works in Chrome browser, but usually NOT inside APK WebViews
+  const supported = ('contacts' in navigator && 'ContactsManager' in window);
+  if (supported) {
+    try {
+      const contacts = await navigator.contacts.select(['name', 'tel'], { multiple: false });
+      if (contacts && contacts.length) {
+        const c = contacts[0];
+        if (c.name && c.name[0]) document.getElementById('friendName').value = c.name[0];
+        if (c.tel && c.tel[0]) {
+          document.getElementById('friendPhone').value = String(c.tel[0]).replace(/\D/g, '');
+        }
+        toast('Contact selected ✓');
+        return;
+      }
+    } catch (err) {
+      if (err && err.name === 'AbortError') return; // user cancelled
+      console.warn(err);
+    }
+  }
+  // Clear guidance for APK / unsupported WebView
+  alert(
+    'Phone contacts cannot be opened inside this APK.\n\n' +
+    'Why: Free APK converters use Android WebView, which does not support the Contact Picker.\n\n' +
+    'What to do:\n' +
+    '1. Type the name and number manually, OR\n' +
+    '2. Open the same app in Chrome browser (hosted link) where contacts work.\n\n' +
+    'Tip: Long-press a number in your Contacts app → Copy, then paste here.'
+  );
+}
+
+// ===================== EXPENSES =====================
+function populatePaidBy() {
+  const sel = document.getElementById('expPaidBy');
+  const active = state.friends.filter(f => f.active !== false);
+  sel.innerHTML = active.map(f => `<option value="${f.id}">${f.name}</option>`).join('');
+  if (!active.length) sel.innerHTML = `<option value="">${t('add_friends')}</option>`;
+  const d = new Date();
+  document.getElementById('expDate').value = d.toISOString().slice(0,10);
+  const timeEl = document.getElementById('expTime');
+  if (timeEl && !timeEl.value) {
+    timeEl.value = d.toTimeString().slice(0,5);
+  }
+  toggleDrinkParticipants();
+}
+
+function toggleDrinkParticipants() {
+  const cat = document.getElementById('expCategory').value;
+  const group = document.getElementById('drinkParticipantsGroup');
+  const label = group.querySelector('.form-label');
+  const activeFriends = state.friends.filter(f => f.active !== false);
+  if (cat === 'hard_drinks' || cat === 'individual') {
+    group.style.display = 'block';
+    if (label) label.textContent = cat === 'individual' ? 'Charge to which member? (select one)' : 'Who shared this drink?';
+    document.getElementById('drinkChips').innerHTML = activeFriends.map(f => `
+      <label class="chip">
+        <input type="${cat === 'individual' ? 'radio' : 'checkbox'}" name="expPart" value="${f.id}" onchange="document.querySelectorAll('#drinkChips .chip').forEach(c=>c.classList.remove('selected')); if(this.checked) this.parentElement.classList.add('selected')">
+        ${f.name}
+      </label>
+    `).join('');
+  } else {
+    group.style.display = 'none';
+  }
+}
+
+function addExpense() {
+  const desc = document.getElementById('expDesc').value.trim();
+  const amount = parseFloat(document.getElementById('expAmount').value);
+  const category = document.getElementById('expCategory').value;
+  const paidBy = document.getElementById('expPaidBy').value;
+  const date = document.getElementById('expDate').value || new Date().toISOString().slice(0,10);
+  const time = (document.getElementById('expTime') || {}).value || '';
+  const payMode = (document.getElementById('expPayMode') || {}).value || 'cash';
+  const notes = document.getElementById('expNotes').value.trim();
+
+  if (!desc) return toast(t('desc_required'));
+  if (!amount || amount <= 0) return toast(t('amount_required'));
+  if (!paidBy) return toast(t('select_paid'));
+
+  let participants = [];
+  if (category === 'hard_drinks') {
+    document.querySelectorAll('#drinkChips input:checked').forEach(cb => participants.push(cb.value));
+    // If none selected → split among all active members (still recorded as hard drinks)
+    if (!participants.length) {
+      participants = state.friends.filter(f => f.active !== false).map(f => f.id);
+    }
+  }
+  if (category === 'individual') {
+    document.querySelectorAll('#drinkChips input:checked').forEach(cb => participants.push(cb.value));
+    if (participants.length !== 1) return toast('Select exactly one member for individual expense');
+  }
+
+  // Optional receipt as compressed data URL
+  const fileInput = document.getElementById('expReceipt');
+  const finish = (receiptData) => {
+    const exp = {
+      id: 'e' + Date.now(),
+      desc, amount, category, paidBy, date, time, payMode, notes, participants,
+      receipt: receiptData || null,
+      createdAt: new Date().toISOString()
+    };
+    state.expenses.push(exp);
+    // audit
+    state.audit = state.audit || [];
+    state.audit.push({ action: 'add_expense', id: exp.id, at: exp.createdAt, desc: exp.desc, amount: exp.amount });
+    saveState();
+    document.getElementById('expDesc').value = '';
+    document.getElementById('expAmount').value = '';
+    document.getElementById('expNotes').value = '';
+    document.getElementById('expCategory').value = 'common';
+    if (fileInput) fileInput.value = '';
+    toggleDrinkParticipants();
+    renderAll();
+    toast(t('expense_added'));
+    switchPage('ledger');
+  };
+
+  if (fileInput && fileInput.files && fileInput.files[0]) {
+    const reader = new FileReader();
+    reader.onload = () => {
+      // basic size guard ~400KB
+      let data = reader.result;
+      if (data.length > 400000) {
+        toast('Receipt photo too large – saving expense without image');
+        data = null;
+      }
+      finish(data);
+    };
+    reader.readAsDataURL(fileInput.files[0]);
+  } else {
+    finish(null);
+  }
+}
+
+function deleteExpense(id) {
+  if (!confirm(t('confirm_delete_exp'))) return;
+  const exp = state.expenses.find(e => e.id === id);
+  state.expenses = state.expenses.filter(e => e.id !== id);
+  state.audit = state.audit || [];
+  state.audit.push({
+    action: 'delete_expense',
+    id: id,
+    at: new Date().toISOString(),
+    desc: exp ? exp.desc : '',
+    amount: exp ? exp.amount : 0
+  });
+  saveState();
+  renderAll();
+  toast(t('expense_deleted'));
+}
+
+// ===================== CALCULATIONS =====================
+function getFriendName(id) {
+  return state.friends.find(x => x.id === id)?.name || 'Unknown';
+}
+
+function getOrganiserId() {
+  if (state.organiserId && state.friends.some(f => f.id === state.organiserId)) {
+    return state.organiserId;
+  }
+  // fallback: member marked organiser, else first member
+  const flagged = state.friends.find(f => f.isOrganiser);
+  if (flagged) return flagged.id;
+  return state.friends.length ? state.friends[0].id : null;
+}
+
+function calculateBalances() {
+  /**
+   * Fair settlement engine (organiser holds advances)
+   * -------------------------------------------------
+   * 1) Expense paid by P for amount X, split among members S:
+   *      P gets +X credit (money out of pocket to vendor)
+   *      each member in S gets -share (their fair cost)
+   *
+   * 2) Advance given by member M to Organiser O:
+   *      M gets +advance (already paid money to O)
+   *      O gets -advance (O is holding M's money)
+   *
+   * 3) Organiser's own "advance" field = organiser's own pocket contribution
+   *      O gets +ownAdvance only (no self-transfer)
+   *
+   * net > 0  => member should RECEIVE (gets)
+   * net < 0  => member should PAY (owes)
+   * Sum of all nets ≈ 0 (fair closed system)
+   */
+  const bal = {};
+  state.friends.forEach(f => {
+    bal[f.id] = {
+      paid: 0,
+      share: 0,
+      advance: f.advance || 0,
+      advanceGiven: 0,
+      advanceHeld: 0,
+      net: 0,
+      shareCommon: 0,
+      shareDrinks: 0,
+      shareIndividual: 0,
+      active: f.active !== false
+    };
+  });
+
+  // --- Expenses ---
+  state.expenses.forEach(exp => {
+    if (bal[exp.paidBy]) bal[exp.paidBy].paid += exp.amount;
+
+    let splitAmong = [];
+    if (exp.category === 'hard_drinks') {
+      // Selected members if any; otherwise treat as split among all active (still a hard-drink expense)
+      if (exp.participants && exp.participants.length) {
+        splitAmong = exp.participants.filter(id => bal[id] && bal[id].active);
+      }
+      if (!splitAmong.length) {
+        splitAmong = state.friends.filter(f => f.active !== false).map(f => f.id);
+      }
+    } else if (exp.category === 'individual' && exp.participants?.length) {
+      splitAmong = exp.participants.filter(id => bal[id]);
+    } else {
+      splitAmong = state.friends.filter(f => f.active !== false).map(f => f.id);
+    }
+    if (!splitAmong.length) return;
+
+    const n = splitAmong.length;
+    const raw = exp.amount / n;
+    let allocated = 0;
+    splitAmong.forEach((id, idx) => {
+      let part;
+      if (idx === n - 1) part = Math.round((exp.amount - allocated) * 100) / 100;
+      else {
+        part = Math.round(raw * 100) / 100;
+        allocated += part;
+      }
+      if (!bal[id]) return;
+      bal[id].share += part;
+      if (exp.category === 'hard_drinks') bal[id].shareDrinks += part;
+      else if (exp.category === 'individual') bal[id].shareIndividual += part;
+      else bal[id].shareCommon += part;
+    });
+  });
+
+  // Base: paid - share
+  Object.keys(bal).forEach(id => {
+    bal[id].net = bal[id].paid - bal[id].share;
+  });
+
+  // --- Advances paid TO organiser ---
+  const orgId = getOrganiserId();
+  state.friends.forEach(f => {
+    const a = Math.round((f.advance || 0) * 100) / 100;
+    if (!a || !bal[f.id]) return;
+    bal[f.id].advance = a;
+
+    if (!orgId || !bal[orgId]) {
+      // no organiser set: treat advance as simple prepayment credit
+      bal[f.id].net += a;
+      bal[f.id].advanceGiven = a;
+      return;
+    }
+
+    if (f.id === orgId) {
+      // Organiser's own contribution from pocket
+      bal[orgId].net += a;
+      bal[orgId].advanceGiven = a;
+    } else {
+      // Member paid advance to organiser
+      bal[f.id].net += a;
+      bal[f.id].advanceGiven = a;
+      bal[orgId].net -= a;
+      bal[orgId].advanceHeld = (bal[orgId].advanceHeld || 0) + a;
+    }
+  });
+
+  // Round nets to 2 decimals
+  Object.keys(bal).forEach(id => {
+    bal[id].net = Math.round(bal[id].net * 100) / 100;
+  });
+
+  return bal;
+}
+
+function getTotals() {
+  let total = 0, common = 0, drinks = 0, advances = 0;
+  const byCat = { stay: 0, travel: 0, food: 0, misc: 0, common: 0, hard_drinks: 0, individual: 0 };
+  state.expenses.forEach(e => {
+    total += e.amount;
+    const c = e.category || 'misc';
+    if (byCat[c] !== undefined) byCat[c] += e.amount;
+    else byCat.misc += e.amount;
+    if (c === 'hard_drinks') drinks += e.amount;
+    else common += e.amount; // non-drinks bucket for dashboard card
+  });
+  state.friends.forEach(f => advances += (f.advance || 0));
+  return { total, common, drinks, advances, byCat };
+}
+
+// ===================== RENDER =====================
+function fmt(n) {
+  return state.currency + (Math.round(n * 100) / 100).toLocaleString('en-IN', { maximumFractionDigits: 2 });
+}
+
+/** PDF-safe currency (jsPDF default fonts cannot draw ₹) */
+function pdfCurrency() {
+  const c = state.currency || '₹';
+  if (c === '₹' || c === 'Rs' || c === 'Rs.' || c === 'INR') return 'Rs.';
+  // keep simple ASCII symbols
+  if (/^[A-Za-z$€£¥₹]+$/.test(c) && c !== '₹') return c === '₹' ? 'Rs.' : c;
+  return c === '₹' ? 'Rs.' : (c || 'Rs.');
+}
+function pdfFmt(n) {
+  const num = (Math.round(n * 100) / 100).toLocaleString('en-IN', { maximumFractionDigits: 2 });
+  return pdfCurrency() + ' ' + num;
+}
+
+
+// Dashboard tab: total | common | drinks | advances
+let dashTab = 'total';
+
+function setDashTab(tab) {
+  dashTab = tab || 'total';
+  document.querySelectorAll('.sum-card[data-tab]').forEach(el => {
+    el.classList.toggle('active-tab', el.getAttribute('data-tab') === dashTab);
+  });
+  renderDashPanel();
+}
+
+function renderDashPanel() {
+  const titleEl = document.getElementById('dashPanelTitle');
+  const countEl = document.getElementById('dashPanelCount');
+  const bodyEl = document.getElementById('dashPanelBody');
+  if (!bodyEl) return;
+
+  const titles = {
+    total: t('total_expenses') || 'Total Expenses',
+    common: t('common_expenses') || 'Common Expenses',
+    drinks: t('hard_drinks') || 'Hard Drinks',
+    advances: t('advances') || 'Advances Collected'
+  };
+  if (titleEl) titleEl.textContent = titles[dashTab] || titles.total;
+
+  if (dashTab === 'advances') {
+    const rows = state.friends.map(f => ({
+      title: f.name,
+      meta: (f.phone || '—') + (f.active === false ? ' · inactive' : ''),
+      amount: f.advance || 0
+    }));
+    if (countEl) countEl.textContent = rows.length + ' members';
+    if (!rows.length) {
+      bodyEl.innerHTML = '<div class="dash-empty">' + (t('no_friends_yet') || 'No members yet') + '</div>';
+      return;
+    }
+    bodyEl.innerHTML = rows.map(r => `
+      <div class="dash-row">
+        <div class="dr-left">
+          <div class="dr-title">${r.title}</div>
+          <div class="dr-meta">${r.meta}</div>
+        </div>
+        <div class="dr-amt amount-pos">${fmt(r.amount)}</div>
+      </div>
+    `).join('') + `
+      <div class="dash-row" style="margin-top:6px">
+        <div class="dr-left"><div class="dr-title"><strong>${t('advances') || 'Total Advances'}</strong></div></div>
+        <div class="dr-amt"><strong>${fmt(rows.reduce((s,r)=>s+r.amount,0))}</strong></div>
+      </div>`;
+    return;
+  }
+
+  let list = state.expenses.slice();
+  if (dashTab === 'common') {
+    list = list.filter(e => e.category !== 'hard_drinks' && e.category !== 'individual');
+  } else if (dashTab === 'drinks') {
+    // All actual hard-drink expenses, any split type (selected members or everyone)
+    list = list.filter(e => e.category === 'hard_drinks');
+  }
+  // total = all expenses
+
+  list = list.slice().sort((a,b) => (b.date||'').localeCompare(a.date||'') || (b.time||'').localeCompare(a.time||''));
+  if (countEl) countEl.textContent = list.length + ' items';
+
+  if (!list.length) {
+    bodyEl.innerHTML = '<div class="dash-empty">' + (t('no_expenses') || 'No expenses in this category') + '</div>';
+    return;
+  }
+
+  const activeIds = state.friends.filter(f => f.active !== false).map(f => f.id);
+  bodyEl.innerHTML = list.map(e => {
+    const who = getFriendName(e.paidBy);
+    let parts;
+    if (e.category === 'hard_drinks') {
+      const p = (e.participants || []).filter(id => state.friends.some(f => f.id === id));
+      if (!p.length || p.length >= activeIds.length) {
+        parts = (t('everyone') || 'Everyone') + ' (all members)';
+      } else {
+        parts = p.map(getFriendName).join(', ');
+      }
+    } else if (e.category === 'individual') {
+      parts = ((e.participants || []).map(getFriendName).join(', ') || '—');
+    } else {
+      parts = (t('everyone') || 'Everyone');
+    }
+    const when = (e.date || '—') + (e.time ? ' · ' + e.time : '');
+    const mode = e.payMode ? (' · ' + e.payMode) : '';
+    const nSplit = e.category === 'hard_drinks'
+      ? ((e.participants && e.participants.length) ? e.participants.length : activeIds.length)
+      : activeIds.length;
+    const perHead = nSplit ? (e.amount / nSplit) : e.amount;
+    return `
+      <div class="dash-row">
+        <div class="dr-left">
+          <div class="dr-title">${e.desc}</div>
+          <div class="dr-meta">${when} · ${catLabel(e.category)} · ${t('paid_by')||'Paid by'} ${who}${mode}</div>
+          <div class="dr-meta">${t('split_among')||'Split'}: ${parts}</div>
+          ${e.category === 'hard_drinks' ? `<div class="dr-meta">~ ${fmt(perHead)} each</div>` : ''}
+        </div>
+        <div class="dr-amt amount-neg">${fmt(e.amount)}</div>
+      </div>`;
+  }).join('') + `
+    <div class="dash-row" style="margin-top:6px">
+      <div class="dr-left"><div class="dr-title"><strong>${dashTab === 'drinks' ? (t('hard_drinks')||'Hard Drinks') + ' total' : (t('total_expenses') || 'Total')}</strong></div></div>
+      <div class="dr-amt"><strong>${fmt(list.reduce((s,e)=>s+(e.amount||0),0))}</strong></div>
+    </div>`;
+}
+
+function renderOverview() {
+
+  const totals = getTotals();
+  document.getElementById('sumTotal').textContent = fmt(totals.total);
+  document.getElementById('sumCommon').textContent = fmt(totals.common);
+  document.getElementById('sumDrinks').textContent = fmt(totals.drinks);
+  document.getElementById('sumAdvances').textContent = fmt(totals.advances);
+  document.getElementById('memberCount').textContent = state.friends.length;
+  renderDashPanel();
+  document.getElementById('tripName').textContent = state.tripName;
+  document.getElementById('tripDates').textContent = state.tripDates;
+
+  const bal = calculateBalances();
+  const list = document.getElementById('balanceList');
+  const noBal = document.getElementById('noBalances');
+
+  // Live balance aggregates
+  let totalReceive = 0, totalPay = 0, settledCount = 0;
+  state.friends.forEach(f => {
+    const n = bal[f.id] ? bal[f.id].net : 0;
+    if (n > 0.5) totalReceive += n;
+    else if (n < -0.5) totalPay += Math.abs(n);
+    else settledCount++;
+  });
+  const netPos = totalReceive - totalPay; // should be ~0 when balanced
+  const liveAmt = document.getElementById('liveNetAmount');
+  const liveSub = document.getElementById('liveNetSub');
+  if (liveAmt) {
+    liveAmt.textContent = fmt(Math.max(totalReceive, totalPay));
+    if (liveSub) {
+      if (!state.friends.length) liveSub.textContent = t('no_friends_yet') || 'Add members to see live balance';
+      else if (totalReceive < 0.5 && totalPay < 0.5) liveSub.textContent = (t('all_settled') || 'All members settled');
+      else liveSub.textContent = (t('open_settlements') || 'Open settlements') + ' · ' + state.friends.length + ' ' + (t('members') || 'members');
+    }
+  }
+  const elR = document.getElementById('liveReceive');
+  const elP = document.getElementById('livePay');
+  const elS = document.getElementById('liveSettled');
+  if (elR) elR.textContent = fmt(totalReceive);
+  if (elP) elP.textContent = fmt(totalPay);
+  if (elS) elS.textContent = String(settledCount);
+
+  if (!state.friends.length) {
+    list.innerHTML = '';
+    noBal.style.display = 'block';
+    return;
+  }
+  noBal.style.display = 'none';
+
+  list.innerHTML = state.friends.map(f => {
+    const b = bal[f.id];
+    let stClass = 'even', stText = t('settled');
+    if (b.net > 0.5) { stClass = 'due'; stText = t('gets') + ' ' + fmt(b.net); }
+    else if (b.net < -0.5) { stClass = 'owe'; stText = t('owes') + ' ' + fmt(Math.abs(b.net)); }
+
+    return `
+      <div class="bal-card">
+        <div class="bal-top">
+          <div class="bal-avatar">${f.name.charAt(0).toUpperCase()}</div>
+          <div style="flex:1;min-width:0">
+            <div class="bal-name">${f.name}</div>
+            <div class="bal-meta">${t('paid')} ${fmt(b.paid)} · ${t('share')} ${fmt(b.share)} · ${t('adv')} ${fmt(b.advance)}</div>
+          </div>
+          <div class="bal-status ${stClass}">${stText}</div>
+        </div>
+        <div class="flex gap-8 mt-12" style="justify-content:flex-end;flex-wrap:wrap">
+          <button class="btn btn-secondary btn-sm" onclick="generateMemberPDF('${f.id}')">📄 PDF</button>
+          <button class="wa-btn" onclick="sendWhatsApp('${f.id}')">WhatsApp</button>
+        </div>
+      </div>
+    `;
+  }).join('');
+}
+
+function renderFriends() {
+  const list = document.getElementById('friendsList');
+  const noF = document.getElementById('noFriends');
+  if (!state.friends.length) {
+    list.innerHTML = '';
+    noF.style.display = 'block';
+    return;
+  }
+  noF.style.display = 'none';
+  list.innerHTML = state.friends.map(f => `
+    <div class="list-card" onclick="openEditFriend('${f.id}')" style="cursor:pointer">
+      <div class="row">
+        <div class="avatar">${f.name.charAt(0).toUpperCase()}</div>
+        <div class="friend-info">
+          <div class="friend-name">${f.name}</div>
+          <div class="friend-meta">📱 ${f.phone} · ${t('adv')} ${fmt(f.advance || 0)}</div>
+        </div>
+        <div style="color:var(--muted);font-size:18px">›</div>
+      </div>
+    </div>
+  `).join('');
+}
+
+function renderLedger() {
+  const body = document.getElementById('masterBody');
+  const noE = document.getElementById('noExpenses');
+  if (!state.expenses.length) {
+    body.innerHTML = '';
+    noE.style.display = 'block';
+  } else {
+    noE.style.display = 'none';
+    const sorted = [...state.expenses].sort((a,b) => (b.date||'').localeCompare(a.date||''));
+    body.innerHTML = sorted.map(e => `
+      <tr>
+        <td>${e.date || '—'}</td>
+        <td>${e.desc}${e.notes ? '<br><span class="text-muted text-sm">' + e.notes + '</span>' : ''}</td>
+        <td>${catLabel(e.category)}</td>
+        <td>${getFriendName(e.paidBy)}</td>
+        <td class="amount-neg">${fmt(e.amount)}</td>
+        <td><button class="btn btn-danger btn-sm" onclick="deleteExpense('${e.id}')">✕</button></td>
+      </tr>
+    `).join('');
+  }
+
+  const ind = document.getElementById('individualLedgers');
+  if (!state.friends.length) {
+    ind.innerHTML = `<div class="empty"><div class="empty-text">${t('no_friends_yet')}</div></div>`;
+    return;
+  }
+  const bal = calculateBalances();
+  ind.innerHTML = state.friends.map(f => {
+    const b = bal[f.id];
+    return `
+      <div class="list-card mb-12">
+        <div class="row mb-12">
+          <div class="avatar">${f.name.charAt(0).toUpperCase()}</div>
+          <div class="friend-info">
+            <div class="friend-name">${f.name}${t('ledger_of')}</div>
+            <div class="friend-meta">${b.net >= 0 ? t('to_receive') : t('to_pay')} ${fmt(Math.abs(b.net))}</div>
+          </div>
+        </div>
+        <div class="text-sm">
+          <div class="flex justify-between mb-8"><span class="text-muted">${t('total_paid')}</span><span>${fmt(b.paid)}</span></div>
+          <div class="flex justify-between mb-8"><span class="text-muted">Advance given</span><span>${fmt(b.advanceGiven || b.advance || 0)}</span></div>
+          ${b.advanceHeld ? `<div class="flex justify-between mb-8"><span class="text-muted">Advances held (as organiser)</span><span>${fmt(b.advanceHeld)}</span></div>` : ''}
+          <div class="flex justify-between mb-8"><span class="text-muted">Common share</span><span>${fmt(b.shareCommon || 0)}</span></div>
+          <div class="flex justify-between mb-8"><span class="text-muted">Hard drinks share</span><span>${fmt(b.shareDrinks || 0)}</span></div>
+          <div class="flex justify-between mb-8"><span class="text-muted">Individual share</span><span>${fmt(b.shareIndividual || 0)}</span></div>
+          <div class="flex justify-between mb-8"><span class="text-muted">${t('share_of_exp')} (total)</span><span>${fmt(b.share)}</span></div>
+          <div class="flex justify-between mb-8 text-sm text-muted"><span>Formula</span><span>Paid + Adv given − Share − Adv held</span></div>
+          <div class="divider"></div>
+          <div class="flex justify-between"><strong>${t('final_balance')}</strong>
+            <strong class="${b.net >= 0 ? 'amount-pos' : 'amount-neg'}">${b.net >= 0 ? '+' : ''}${fmt(b.net)}</strong>
+          </div>
+        </div>
+        <div class="flex gap-8 mt-12" style="justify-content:flex-end;flex-wrap:wrap">
+          <button class="btn btn-secondary btn-sm" onclick="generateMemberPDF('${f.id}')">📄 PDF Ledger</button>
+          <button class="wa-btn" onclick="sendWhatsApp('${f.id}')">WhatsApp</button>
+        </div>
+      </div>
+    `;
+  }).join('');
+}
+
+function catLabel(c) {
+  const map = {
+    common: 'Common', hard_drinks: '🍷 Hard Drinks', individual: '👤 Individual',
+    food: 'Food', travel: 'Travel', stay: 'Stay', misc: 'Misc'
+  };
+  return map[c] || c;
+}
+
+function renderAll() {
+  applyTheme(state.theme || 'purple');
+  renderOverview();
+  renderFriends();
+  renderLedger();
+  populatePaidBy();
+}
+
+// ===================== WHATSAPP =====================
+function buildStatement(friendId) {
+  const f = state.friends.find(x => x.id === friendId);
+  if (!f) return '';
+  const bal = calculateBalances();
+  const b = bal[friendId];
+  const totals = getTotals();
+  let msg = `*Awesome Trip With Awesome Friends*\n${state.tripName}\n${state.tripDates}\n────────────────\n`;
+  msg += `Hi ${f.name},\n\n*Your Trip Summary*\n`;
+  msg += `• You paid: ${fmt(b.paid)}\n• Your share: ${fmt(b.share)}\n• Advance: ${fmt(b.advance)}\n`;
+  msg += `• *Final: ${b.net >= 0 ? 'You get ' : 'You pay '}${fmt(Math.abs(b.net))}*\n\n`;
+  msg += `Total trip: ${fmt(totals.total)}\n_Settled fairly via Awesome Trip_`;
+  return msg;
+}
+
+function sendWhatsApp(friendId) {
+  const f = state.friends.find(x => x.id === friendId);
+  if (!f?.phone) return toast(t('no_phone'));
+  const url = `https://wa.me/${f.phone.replace(/\D/g,'')}?text=${encodeURIComponent(buildStatement(friendId))}`;
+  window.open(url, '_blank');
+}
+
+function shareAllWhatsApp() {
+  if (!state.friends.length) return toast(t('no_members_send'));
+  if (!confirm(t('confirm_wa_all'))) return;
+  let i = 0;
+  function next() {
+    if (i >= state.friends.length) return;
+    sendWhatsApp(state.friends[i].id);
+    i++;
+    if (i < state.friends.length) setTimeout(next, 1600);
+  }
+  next();
+}
+
+
+function buildCategorySummaryMessage(friendId) {
+  const totals = getTotals();
+  const bal = calculateBalances();
+  const f = state.friends.find(x => x.id === friendId);
+  const b = f ? bal[f.id] : null;
+  const by = totals.byCat || {};
+  let msg = '*TripTab – Category Report*\n';
+  msg += state.tripName + '\n' + state.tripDates + '\n';
+  msg += '────────────────\n';
+  msg += '*Expense categories*\n';
+  msg += '🏨 Accommodation: ' + fmt(by.stay || 0) + '\n';
+  msg += '🚗 Travelling: ' + fmt(by.travel || 0) + '\n';
+  msg += '🍽️ Fooding: ' + fmt(by.food || 0) + '\n';
+  msg += '📦 Miscellaneous: ' + fmt(by.misc || 0) + '\n';
+  msg += '👥 Common: ' + fmt(by.common || 0) + '\n';
+  msg += '🍷 Hard Drinks: ' + fmt(by.hard_drinks || 0) + '\n';
+  if (by.individual) msg += '👤 Individual: ' + fmt(by.individual) + '\n';
+  msg += '*Total expenses: ' + fmt(totals.total) + '*\n';
+  msg += 'Advances collected: ' + fmt(totals.advances) + '\n';
+  if (f && b) {
+    msg += '────────────────\n';
+    msg += 'Hi ' + f.name + ',\n';
+    msg += 'You paid: ' + fmt(b.paid) + '\n';
+    msg += 'Your share: ' + fmt(b.share) + '\n';
+    msg += 'Advance given: ' + fmt(b.advanceGiven || b.advance || 0) + '\n';
+    msg += '*Final: ' + (b.net >= 0 ? 'You get ' : 'You pay ') + fmt(Math.abs(b.net)) + '*\n';
+  }
+  msg += '\n_Sent via TripTab_';
+  return msg;
+}
+
+function shareCategorySummaryToAll() {
+  if (!state.friends.length) return toast(t('no_members_send') || 'Add members first');
+  if (!confirm('Send category-wise expense report + personal balance to all members on WhatsApp?')) return;
+  let i = 0;
+  function next() {
+    if (i >= state.friends.length) {
+      toast('Opened WhatsApp for all members');
+      return;
+    }
+    const f = state.friends[i];
+    if (f.phone) {
+      const msg = buildCategorySummaryMessage(f.id);
+      const url = 'https://wa.me/' + String(f.phone).replace(/\D/g,'') + '?text=' + encodeURIComponent(msg);
+      window.open(url, '_blank');
+    }
+    i++;
+    if (i < state.friends.length) setTimeout(next, 1700);
+  }
+  next();
+}
+
+// ===================== PDF GENERATION =====================
+function getJsPDF() {
+  if (window.jspdf && window.jspdf.jsPDF) return window.jspdf.jsPDF;
+  if (window.jsPDF) return window.jsPDF;
+  return null;
+}
+
+function ensurePdfReady() {
+  const lib = getJsPDF();
+  if (lib) return lib;
+  alert(
+    'PDF library could not load.\n\n' +
+    'This APK needs internet once to download the PDF engine.\n' +
+    '1. Turn ON mobile data / Wi‑Fi\n' +
+    '2. Close and reopen the app\n' +
+    '3. Try PDF again\n\n' +
+    'If it still fails, rebuild the APK using the latest index.html from the chat.'
+  );
+  return null;
+}
+
+// Theme colors (RGB)
+const PDF = {
+  purple: [124, 58, 237],
+  purpleDark: [88, 28, 180],
+  pink: [236, 72, 153],
+  green: [34, 197, 94],
+  red: [239, 68, 68],
+  dark: [15, 10, 26],
+  muted: [100, 116, 139],
+  lightBg: [248, 245, 255],
+  white: [255, 255, 255],
+  cardBg: [245, 243, 255],
+  border: [221, 214, 254]
+};
+
+function pdfHeader(doc, pageW, subtitle) {
+  // Gradient-like header using two rects
+  doc.setFillColor(...PDF.purple);
+  doc.rect(0, 0, pageW, 42, 'F');
+  doc.setFillColor(...PDF.pink);
+  doc.rect(0, 38, pageW, 4, 'F');
+
+  doc.setTextColor(...PDF.white);
+  doc.setFontSize(15);
+  doc.setFont(undefined, 'bold');
+  doc.text('Awesome Trip With Awesome Friends', pageW / 2, 16, { align: 'center' });
+  doc.setFontSize(10);
+  doc.setFont(undefined, 'normal');
+  doc.text(subtitle || 'Trip Expense Report', pageW / 2, 28, { align: 'center' });
+}
+
+function pdfFooter(doc, pageW, pageH, extra) {
+  doc.setDrawColor(...PDF.border);
+  doc.setLineWidth(0.3);
+  doc.line(14, pageH - 16, pageW - 14, pageH - 16);
+  doc.setFontSize(7.5);
+  doc.setTextColor(...PDF.muted);
+  doc.setFont(undefined, 'normal');
+  const left = 'Awesome Trip  •  ' + new Date().toLocaleString();
+  doc.text(left, 14, pageH - 10);
+  if (extra) doc.text(extra, pageW - 14, pageH - 10, { align: 'right' });
+}
+
+function pdfSectionTitle(doc, title, y) {
+  doc.setFillColor(...PDF.purple);
+  doc.roundedRect(14, y - 4, 3, 8, 1, 1, 'F');
+  doc.setTextColor(...PDF.dark);
+  doc.setFontSize(11);
+  doc.setFont(undefined, 'bold');
+  doc.text(title, 22, y + 2);
+  return y + 10;
+}
+
+function pdfStatCard(doc, x, y, w, h, label, value, accent) {
+  doc.setFillColor(...PDF.cardBg);
+  doc.setDrawColor(...PDF.border);
+  doc.roundedRect(x, y, w, h, 3, 3, 'FD');
+  // accent bar on top
+  doc.setFillColor(...(accent || PDF.purple));
+  doc.rect(x, y, w, 2.2, 'F');
+  doc.setFontSize(7.5);
+  doc.setTextColor(...PDF.muted);
+  doc.setFont(undefined, 'normal');
+  doc.text(label, x + 4, y + 9);
+  doc.setFontSize(11);
+  doc.setFont(undefined, 'bold');
+  doc.setTextColor(...PDF.dark);
+  doc.text(String(value), x + 4, y + 18);
+}
+
+function generateMemberPDF(friendId) {
+  const JsPDF = ensurePdfReady();
+  if (!JsPDF) return;
+  const f = state.friends.find(x => x.id === friendId);
+  if (!f) return;
+  const bal = calculateBalances();
+  const b = bal[friendId];
+  const totals = getTotals();
+
+  const doc = new JsPDF();
+  const pageW = doc.internal.pageSize.getWidth();
+  const pageH = doc.internal.pageSize.getHeight();
+
+  pdfHeader(doc, pageW, t('personal_ledger') || 'Personal Ledger');
+
+  let y = 54;
+
+  // Member identity card
+  doc.setFillColor(...PDF.lightBg);
+  doc.setDrawColor(...PDF.border);
+  doc.roundedRect(14, y, pageW - 28, 28, 4, 4, 'FD');
+  // Avatar circle
+  doc.setFillColor(...PDF.purple);
+  doc.circle(28, y + 14, 8, 'F');
+  doc.setTextColor(...PDF.white);
+  doc.setFontSize(11);
+  doc.setFont(undefined, 'bold');
+  doc.text((f.name || '?').charAt(0).toUpperCase(), 28, y + 16.5, { align: 'center' });
+  doc.setTextColor(...PDF.dark);
+  doc.setFontSize(13);
+  doc.text(f.name, 42, y + 11);
+  doc.setFontSize(8.5);
+  doc.setFont(undefined, 'normal');
+  doc.setTextColor(...PDF.muted);
+  doc.text((state.tripName || '') + '   ·   ' + (state.tripDates || ''), 42, y + 18);
+  doc.text('📱 ' + (f.phone || '—'), 42, y + 24);
+  y += 36;
+
+  // Four stat cards
+  const cardW = (pageW - 28 - 9) / 4;
+  const netPositive = b.net >= 0;
+  pdfStatCard(doc, 14, y, cardW, 24, (t('paid')||'PAID').toUpperCase(), pdfFmt(b.paid), PDF.purple);
+  pdfStatCard(doc, 14 + cardW + 3, y, cardW, 24, (t('share')||'SHARE').toUpperCase(), pdfFmt(b.share), [59, 130, 246]);
+  pdfStatCard(doc, 14 + 2 * (cardW + 3), y, cardW, 24, (t('adv')||'ADVANCE').toUpperCase(), pdfFmt(b.advance), PDF.green);
+  pdfStatCard(doc, 14 + 3 * (cardW + 3), y, cardW, 24,
+    netPositive ? (t('you_get')||'YOU GET') : (t('you_pay')||'YOU PAY'),
+    pdfFmt(Math.abs(b.net)),
+    netPositive ? PDF.green : PDF.red);
+  y += 34;
+
+  // Balance highlight banner
+  doc.setFillColor(...(netPositive ? [220, 252, 231] : [254, 226, 226]));
+  doc.roundedRect(14, y, pageW - 28, 14, 3, 3, 'F');
+  doc.setFontSize(9);
+  doc.setFont(undefined, 'bold');
+  doc.setTextColor(...(netPositive ? PDF.green : PDF.red));
+  const balText = netPositive
+    ? '✓  Final balance: ' + f.name + ' should receive ' + pdfFmt(b.net)
+    : '⚠  Final balance: ' + f.name + ' needs to pay ' + pdfFmt(Math.abs(b.net));
+  doc.text(balText, pageW / 2, y + 9, { align: 'center' });
+  y += 22;
+
+  y = pdfSectionTitle(doc, t('expense_breakdown') || 'Expense Breakdown', y);
+
+  const rows = [];
+  state.expenses.forEach(e => {
+    const involves = e.paidBy === f.id ||
+      (e.category === 'hard_drinks' ? (e.participants || []).includes(f.id) : true);
+    if (!involves) return;
+    rows.push([
+      e.date || '—',
+      e.desc + (e.notes ? ' (' + e.notes + ')' : ''),
+      catLabel(e.category),
+      getFriendName(e.paidBy),
+      pdfFmt(e.amount)
+    ]);
+  });
+
+  doc.autoTable({
+    startY: y,
+    head: [[t('date')||'Date', t('description')||'Description', t('category')||'Category', t('paid_by')||'Paid By', t('amount')||'Amount']],
+    body: rows.length ? rows : [['—', t('no_expenses')||'No related expenses', '—', '—', '—']],
+    theme: 'plain',
+    headStyles: {
+      fillColor: PDF.purple,
+      textColor: 255,
+      fontSize: 8,
+      fontStyle: 'bold',
+      cellPadding: 3.5
+    },
+    bodyStyles: {
+      fontSize: 8,
+      textColor: PDF.dark,
+      cellPadding: 3
+    },
+    alternateRowStyles: { fillColor: PDF.lightBg },
+    columnStyles: {
+      0: { cellWidth: 22 },
+      4: { halign: 'right', fontStyle: 'bold' }
+    },
+    margin: { left: 14, right: 14 },
+    didDrawPage: function () {
+      pdfFooter(doc, pageW, pageH, 'Personal Ledger');
+    }
+  });
+
+  // Trip totals note
+  let endY = doc.lastAutoTable.finalY + 10;
+  if (endY < pageH - 30) {
+    doc.setFontSize(8);
+    doc.setTextColor(...PDF.muted);
+    doc.setFont(undefined, 'normal');
+    doc.text('Trip total expenses: ' + pdfFmt(totals.total) + '   ·   Common: ' + pdfFmt(totals.common) + '   ·   Drinks: ' + pdfFmt(totals.drinks), 14, endY);
+  }
+
+  const filename = 'Ledger_' + f.name.replace(/\s+/g, '_') + '.pdf';
+  doc.save(filename);
+  toast('PDF saved: ' + filename);
+}
+
+function generateFullTripPDF() {
+  const JsPDF = ensurePdfReady();
+  if (!JsPDF) return;
+  if (!state.friends.length && !state.expenses.length) return toast('No data to export');
+
+  const doc = new JsPDF();
+  const pageW = doc.internal.pageSize.getWidth();
+  const pageH = doc.internal.pageSize.getHeight();
+  const bal = calculateBalances();
+  const totals = getTotals();
+
+  pdfHeader(doc, pageW, (state.tripName || 'Full Trip Report') + '  ·  ' + (state.tripDates || ''));
+
+  let y = 54;
+
+  // Summary stat cards - row of 4
+  const cardW = (pageW - 28 - 9) / 4;
+  pdfStatCard(doc, 14, y, cardW, 24, (t('total_expenses')||'TOTAL').toUpperCase().slice(0,12), pdfFmt(totals.total), PDF.purple);
+  pdfStatCard(doc, 14 + cardW + 3, y, cardW, 24, (t('common_expenses')||'COMMON').toUpperCase().slice(0,12), pdfFmt(totals.common), [59, 130, 246]);
+  pdfStatCard(doc, 14 + 2 * (cardW + 3), y, cardW, 24, (t('hard_drinks')||'DRINKS').toUpperCase().slice(0,12), pdfFmt(totals.drinks), [249, 115, 22]);
+  pdfStatCard(doc, 14 + 3 * (cardW + 3), y, cardW, 24, (t('advances')||'ADVANCES').toUpperCase().slice(0,12), pdfFmt(totals.advances), PDF.green);
+  y += 34;
+
+  y = pdfSectionTitle(doc, t('member_balances') || 'Member Balances', y);
+
+  const balRows = state.friends.map(f => {
+    const b = bal[f.id];
+    let status, statusColor;
+    if (b.net > 0.5) { status = 'Gets ' + pdfFmt(b.net); }
+    else if (b.net < -0.5) { status = 'Owes ' + pdfFmt(Math.abs(b.net)); }
+    else { status = 'Settled'; }
+    return [f.name, f.phone || '—', pdfFmt(b.advance), pdfFmt(b.paid), pdfFmt(b.share), status];
+  });
+
+  doc.autoTable({
+    startY: y,
+    head: [[t('member')||'Member', t('phone')||'Phone', t('adv')||'Advance', t('paid')||'Paid', t('share')||'Share', t('balances')||'Balance']],
+    body: balRows.length ? balRows : [['—', '—', '—', '—', '—', '—']],
+    theme: 'plain',
+    headStyles: {
+      fillColor: PDF.purple,
+      textColor: 255,
+      fontSize: 8,
+      fontStyle: 'bold',
+      cellPadding: 3.5
+    },
+    bodyStyles: { fontSize: 8, textColor: PDF.dark, cellPadding: 3 },
+    alternateRowStyles: { fillColor: PDF.lightBg },
+    columnStyles: {
+      5: { fontStyle: 'bold' }
+    },
+    margin: { left: 14, right: 14 },
+    didDrawPage: function () {
+      pdfFooter(doc, pageW, pageH, 'Full Trip Report');
+    }
+  });
+
+  y = doc.lastAutoTable.finalY + 14;
+  if (y > pageH - 60) {
+    doc.addPage();
+    y = 20;
+    pdfFooter(doc, pageW, pageH, 'Full Trip Report');
+  }
+
+  y = pdfSectionTitle(doc, t('all_expenses') || 'All Expenses', y);
+
+  const expRows = state.expenses
+    .slice()
+    .sort((a, b) => (b.date || '').localeCompare(a.date || ''))
+    .map(e => [
+      e.date || '—',
+      e.desc + (e.notes ? '\n' + e.notes : ''),
+      catLabel(e.category),
+      getFriendName(e.paidBy),
+      pdfFmt(e.amount),
+      e.category === 'hard_drinks'
+        ? (e.participants || []).map(getFriendName).join(', ') || '—'
+        : 'Everyone'
+    ]);
+
+  doc.autoTable({
+    startY: y,
+    head: [[t('date')||'Date', t('description')||'Description', t('category')||'Category', t('paid_by')||'Paid By', t('amount')||'Amount', t('split_among')||'Split Among']],
+    body: expRows.length ? expRows : [['—', 'No expenses recorded', '—', '—', '—', '—']],
+    theme: 'plain',
+    headStyles: {
+      fillColor: PDF.purple,
+      textColor: 255,
+      fontSize: 7.5,
+      fontStyle: 'bold',
+      cellPadding: 3
+    },
+    bodyStyles: { fontSize: 7.5, textColor: PDF.dark, cellPadding: 2.8 },
+    alternateRowStyles: { fillColor: PDF.lightBg },
+    columnStyles: {
+      0: { cellWidth: 20 },
+      4: { halign: 'right', fontStyle: 'bold', cellWidth: 22 }
+    },
+    margin: { left: 14, right: 14 },
+    didDrawPage: function () {
+      pdfFooter(doc, pageW, pageH, 'Full Trip Report');
+    }
+  });
+
+  // Settlement guide
+  let endY = doc.lastAutoTable.finalY + 12;
+  if (endY > pageH - 45) {
+    doc.addPage();
+    endY = 20;
+    pdfFooter(doc, pageW, pageH, 'Full Trip Report');
+  }
+
+  endY = pdfSectionTitle(doc, t('settlement_guide') || 'Quick Settlement Guide', endY);
+  doc.setFontSize(8.5);
+  doc.setFont(undefined, 'normal');
+  doc.setTextColor(...PDF.dark);
+
+  const debtors = [];
+  const creditors = [];
+  state.friends.forEach(f => {
+    const n = bal[f.id].net;
+    if (n < -0.5) debtors.push({ name: f.name, amount: Math.abs(n) });
+    if (n > 0.5) creditors.push({ name: f.name, amount: n });
+  });
+
+  if (!debtors.length && !creditors.length) {
+    doc.setTextColor(...PDF.green);
+    doc.text('All members are settled. No payments needed.', 14, endY);
+  } else {
+    let line = endY;
+    debtors.forEach(d => {
+      // simple suggestion: each debtor pays toward first creditor (illustrative)
+      doc.setTextColor(...PDF.red);
+      doc.text('• ' + d.name + ' pays ' + pdfFmt(d.amount), 14, line);
+      line += 5;
+    });
+    line += 2;
+    creditors.forEach(c => {
+      doc.setTextColor(...PDF.green);
+      doc.text('• ' + c.name + ' receives ' + pdfFmt(c.amount), 14, line);
+      line += 5;
+    });
+  }
+
+  const filename = 'FullTrip_' + (state.tripName || 'Report').replace(/\s+/g, '_') + '.pdf';
+  doc.save(filename);
+  toast('Full trip PDF saved: ' + filename);
+  return filename;
+}
+
+function shareFullTripWhatsAppPDF() {
+  if (!state.friends.length) return toast(t('no_members_send'));
+  if (!confirm('This will download the full trip PDF and then open WhatsApp for each member so you can attach the PDF. Continue?')) return;
+  generateFullTripPDF();
+  // After PDF download, open WhatsApp chats with a helpful message
+  setTimeout(() => {
+    let i = 0;
+    function next() {
+      if (i >= state.friends.length) return;
+      const f = state.friends[i];
+      const bal = calculateBalances();
+      const b = bal[f.id];
+      let msg = `*Awesome Trip With Awesome Friends*\n${state.tripName}\n${state.tripDates}\n\n`;
+      msg += `Hi ${f.name}, please find the full trip expense PDF attached.\n\n`;
+      msg += `*Your balance:* ${b.net >= 0 ? 'You get ' : 'You pay '}${fmt(Math.abs(b.net))}\n`;
+      msg += `\n_Please attach the PDF that was just downloaded._`;
+      if (f.phone) {
+        window.open(`https://wa.me/${f.phone.replace(/\D/g,'')}?text=${encodeURIComponent(msg)}`, '_blank');
+      }
+      i++;
+      if (i < state.friends.length) setTimeout(next, 1800);
+    }
+    next();
+  }, 800);
+}
+
+
+// ===================== EXCEL =====================
+function exportExcel() {
+  const wb = XLSX.utils.book_new();
+  const bal = calculateBalances();
+  const summary = [['Awesome Trip With Awesome Friends - Export'], ['Trip', state.tripName], ['Dates', state.tripDates], ['Exported', new Date().toLocaleString()], [],
+    ['Member', 'Phone', 'Advance', 'Paid', 'Share', 'Net']];
+  state.friends.forEach(f => {
+    const b = bal[f.id];
+    summary.push([f.name, f.phone, f.advance, b.paid, b.share, b.net]);
+  });
+  const totals = getTotals();
+  summary.push([], ['Total Expenses', totals.total], ['Common', totals.common], ['Hard Drinks', totals.drinks], ['Advances', totals.advances]);
+  XLSX.utils.book_append_sheet(wb, XLSX.utils.aoa_to_sheet(summary), 'Summary');
+
+  const expData = [['Date','Description','Category','Paid By','Amount','Participants','Notes']];
+  state.expenses.forEach(e => expData.push([e.date, e.desc, e.category, getFriendName(e.paidBy), e.amount, (e.participants||[]).map(getFriendName).join(', '), e.notes||'']));
+  XLSX.utils.book_append_sheet(wb, XLSX.utils.aoa_to_sheet(expData), 'Expenses');
+
+  const memData = [['ID','Name','Phone','Advance']];
+  state.friends.forEach(f => memData.push([f.id, f.name, f.phone, f.advance]));
+  XLSX.utils.book_append_sheet(wb, XLSX.utils.aoa_to_sheet(memData), 'Members');
+
+  XLSX.writeFile(wb, `AwesomeTrip_${state.tripName.replace(/\s+/g,'_')}_${new Date().toISOString().slice(0,10)}.xlsx`);
+  toast(t('excel_exported'));
+}
+
+function importExcel(ev) {
+  const file = ev.target.files[0];
+  if (!file) return;
+  const reader = new FileReader();
+  reader.onload = function(e) {
+    try {
+      const wb = XLSX.read(new Uint8Array(e.target.result), { type: 'array' });
+      if (wb.Sheets['Members']) {
+        const rows = XLSX.utils.sheet_to_json(wb.Sheets['Members'], { header: 1 });
+        const members = [];
+        for (let i = 1; i < rows.length; i++) {
+          if (rows[i][1]) members.push({ id: rows[i][0] || 'f'+Date.now()+i, name: rows[i][1], phone: String(rows[i][2]||''), advance: parseFloat(rows[i][3])||0 });
+        }
+        if (members.length) state.friends = members;
+      }
+      if (wb.Sheets['Expenses']) {
+        const rows = XLSX.utils.sheet_to_json(wb.Sheets['Expenses'], { header: 1 });
+        const expenses = [];
+        for (let i = 1; i < rows.length; i++) {
+          const r = rows[i];
+          if (!r[1] || !r[4]) continue;
+          const paidById = state.friends.find(f => f.name === r[3])?.id || state.friends[0]?.id;
+          let participants = [];
+          if (r[5]) participants = String(r[5]).split(',').map(s => s.trim()).map(n => state.friends.find(f => f.name === n)?.id).filter(Boolean);
+          expenses.push({ id: 'e'+Date.now()+i, date: r[0]?String(r[0]).slice(0,10):'', desc: r[1], category: r[2]||'common', paidBy: paidById, amount: parseFloat(r[4])||0, participants, notes: r[6]||'' });
+        }
+        if (expenses.length) state.expenses = expenses;
+      }
+      if (wb.Sheets['Summary']) {
+        XLSX.utils.sheet_to_json(wb.Sheets['Summary'], { header: 1 }).forEach(r => {
+          if (r[0]==='Trip' && r[1]) state.tripName = r[1];
+          if (r[0]==='Dates' && r[1]) state.tripDates = r[1];
+        });
+      }
+      saveState();
+      renderAll();
+      toast(t('data_restored'));
+    } catch (err) {
+      toast('Import failed: ' + err.message);
+    }
+    ev.target.value = '';
+  };
+  reader.readAsArrayBuffer(file);
+}
+
+// ===================== SETTINGS =====================
+function openTripSettings() {
+  document.getElementById('setTripName').value = state.tripName;
+  document.getElementById('setTripDates').value = state.tripDates;
+  document.getElementById('setCurrency').value = state.currency;
+  const sel = document.getElementById('setOrganiser');
+  if (sel) {
+    const orgId = getOrganiserId();
+    sel.innerHTML = state.friends.map(f =>
+      `<option value="${f.id}" ${f.id === orgId ? 'selected' : ''}>${f.name}${f.id === orgId ? ' (current)' : ''}</option>`
+    ).join('') || '<option value="">Add members first</option>';
+  }
+  openModal('tripModal');
+}
+
+function saveTripSettings() {
+  state.tripName = document.getElementById('setTripName').value.trim() || state.tripName;
+  state.tripDates = document.getElementById('setTripDates').value.trim() || state.tripDates;
+  state.currency = document.getElementById('setCurrency').value.trim() || '₹';
+  const sel = document.getElementById('setOrganiser');
+  if (sel && sel.value) {
+    state.organiserId = sel.value;
+    state.friends.forEach(f => { f.isOrganiser = (f.id === state.organiserId); });
+  }
+  saveState();
+  closeModal('tripModal');
+  renderAll();
+  toast(t('trip_updated'));
+}
+
+function openChangePassword() {
+  document.getElementById('currPwd').value = '';
+  document.getElementById('newPwd').value = '';
+  document.getElementById('confirmPwd').value = '';
+  document.getElementById('pwdError').textContent = '';
+  openModal('pwdModal');
+}
+
+function confirmClearData() {
+  if (!confirm(t('confirm_clear1'))) return;
+  if (!confirm(t('confirm_clear2'))) return;
+  localStorage.removeItem(STORAGE_KEY);
+  state = { passwordHash: hash(DEFAULT_PASSWORD), tripName: 'Awesome Trip With Awesome Friends', tripDates: 'FRIENDS TRIP · 19-20 DEC 2026', currency: '₹', friends: [], expenses: [], organiserId: null, audit: [], theme: 'teal', unlocked: true, lang: currentLang, installDismissed: false };
+  saveState();
+  renderAll();
+  toast(t('data_cleared'));
+}
+
+// ===================== INSTALL =====================
+function updateInstallBanner() {
+  const banner = document.getElementById('installBanner');
+  if (state.installDismissed || window.matchMedia('(display-mode: standalone)').matches || navigator.standalone) {
+    banner.classList.remove('show');
+  } else {
+    banner.classList.add('show');
+  }
+}
+
+function dismissInstall() {
+  state.installDismissed = true;
+  saveState();
+  document.getElementById('installBanner').classList.remove('show');
+}
+
+function showInstallHelp() {
+  openModal('installModal');
+}
+
+// ===================== MODALS / TOAST =====================
+function openModal(id) { document.getElementById(id).classList.add('show'); }
+function closeModal(id) { document.getElementById(id).classList.remove('show'); }
+
+function toast(msg) {
+  const el = document.getElementById('toast');
+  el.textContent = msg;
+  el.classList.add('show');
+  setTimeout(() => el.classList.remove('show'), 2600);
+}
+
+document.querySelectorAll('.modal-overlay').forEach(el => {
+  el.addEventListener('click', e => { if (e.target === el) el.classList.remove('show'); });
+});
+
+// ===================== INIT =====================
+loadState();
+applyLanguage();
+applyTheme(state.theme || 'teal');
+setTimeout(() => document.getElementById('lockPwd').focus(), 250);
+</script>
+</body>
+</html>
